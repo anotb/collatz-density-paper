@@ -1,0 +1,21 @@
+PASS hybrid conductor
+q=410709819408663962432901207164, r=205354909704331981216450603582, ell=18889465931478580854784, common endpoint=616064729112995943649351810746, c=2658455991569831745807614120560689152
+PASS Korobov beta=1
+PASS window and cover domain
+PASS uniform lemma at every endpoint
+PASS blockwise criterion
+BLK integer margin=760573129587618291852534088545273797513015871971429542416434550117295144391616512766525527448320
+PASS common endpoint gives delta < 1/81
+PASS single-window product < L/(6*3^q)
+PASS seed above 2^66176
+PASS height (r+1)*L < H
+PASS Syracuse clock
+PASS ordinary clock
+PASS cutoff and common clock allowance
+PASS cutoff fits under 4H and 186+3H <= 4H
+PASS hybrid count prefactor and seed exponent
+PASS log_2(3)>3/2 and log_3 L < q/2
+PASS saving coefficient strictly below 4
+K=74 upper bound on (log_3 L)^3/(B*q^2)=52656145834278593348959013841835216159447547700274555627155488768/13343053727006334556088993152980294567574032928421800819096265625
+PASS positive quadratic for every real x
+K=75 certified; at K<=74 the blockwise product exceeds 3^(-q/2) while L/(6*3^q) is smaller.

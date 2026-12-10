@@ -1,0 +1,103 @@
+====================================================================================================
+[1] conductors q = floor(S0/2) + ceil(sqrt(8 S0)) + floor(0.045 S0)
+  row A: S0 = 10633823966279326983230456482242756608 = 2^123.0000, r0 = 9223372036854775808, k0 = 478522078482569714245370541700924047
+         q = 5795434061622233215083970819677078159 = 2^122.1243
+  row B: S0 = 7310753976817037300970938831541895168 = 2^122.4594, r0 = 7647616087025832027, k0 = 328983928956766678543692247419385282
+         q = 3984360917365285336676777750216164893 = 2^121.5838
+
+[2] mean: 6561 (F8 - 2 e^-16), F8 = 617014680840434 * 2^-62 (Lau Lemma 6.5)
+  6561 F8 in [0.8778206722699, 0.8778206722700]
+  mean >= 0.8763439857073
+
+[3] budget, row A (S0 = 2^123.0000, envelope 2^96 x^-1.45 ln x)
+  q = 5795434061622233215083970819677078159 (same integer as [1]: True)
+  (F2) packing, max over j < 1500 of (k_{j+1}+dmax(V_{j+1})+dmax_j) L3 - (S_j - 40) <= -0.000774181  (<= 0, tight by construction)
+  Q_J = k_{J+1} + dmax(V_{J+1}) >= k_J for every J < 1500 (exact integers)
+  terminal packing with Q = k_J + ceil(dT_J), max over 1 <= J < 1500: <= -1.91960E+35 bits  (<= 0)
+  zeta_J / (ellmax_J / mu), max: <= 6.13854E-17  (<= 1)
+  (G1) max B_{J+1}/S_J (J >= 1) = 0.144783  (<= 0.1448)
+  (G2) max k_{J+1}/k_J (J >= 1) = 1.203639 (<= 1.21);  min k_J/B_J (J >= 1) = 0.372865 (>= 0.37)
+  X' >= 3^k_J: min over J of log2(X'/t) - k_J L3 >= 1.59507E+36 bits
+  offset tail: max_j log2(wt(prefix) off(next block)) <= -1.27365E+36
+  r_j = ceil(sqrt(kappa_j B_j/2)) exact (used here). close_iv.py's float r_j: below sqrt(kappa_j B_j/2) at 776 of 1500 blocks (first at block 1, max shortfall 2^123.2); above sqrt(.)+3 at 724 (max excess 2^122.0)
+  largest E_j <= 0.042481749
+  no-reserve check: max_J [T_J - E_J - E_{J+1} - (3/4+2^-39) 2^-98] <= -2.817E-65  (<= 0)
+  max_{1<=J<1500} [sum_{j<J} E_j + T_J] <= 0.802847634352
+  sum_{j<1500} E_j <= 0.802847634352   (with close_iv.py's r_j: <= 0.802847634352)
+  tail j >= 1500: invariant c* = B_G/S_{G-1} with 0.11 < c* < 0.1101 (exact integers), ratio bound rho <= 0.9078; tail <= 1.290E-63
+  certified slack = 0.8763439857073 - sum E - tail >= 0.07349635135
+  tolerance: slack / sum E ~ 0.0915
+  a_1 = S_1 - dmin_1 L3 + 1 (no log2 t) <= 2^120.93295  (< 2^120.933)
+
+[3] budget, row B (S0 = 2^122.4594, exact profile (4.3), Lean bounds)
+  q = 3984360917365285336676777750216164893 (same integer as [1]: True)
+  (F2) packing, max over j < 1500 of (k_{j+1}+dmax(V_{j+1})+dmax_j) L3 - (S_j - 40) <= -0.00107222  (<= 0, tight by construction)
+  Q_J = k_{J+1} + dmax(V_{J+1}) >= k_J for every J < 1500 (exact integers)
+  terminal packing with Q = k_J + ceil(dT_J), max over 1 <= J < 1500: <= -1.31972E+35 bits  (<= 0)
+  zeta_J / (ellmax_J / mu), max: <= 7.40335E-17  (<= 1)
+  (G1) max B_{J+1}/S_J (J >= 1) = 0.144783  (<= 0.1448)
+  (G2) max k_{J+1}/k_J (J >= 1) = 1.203639 (<= 1.21);  min k_J/B_J (J >= 1) = 0.372865 (>= 0.37)
+  X' >= 3^k_J: min over J of log2(X'/t) - k_J L3 >= 1.09661E+36 bits
+  offset tail: max_j log2(wt(prefix) off(next block)) <= -8.75640E+35
+  r_j = ceil(sqrt(kappa_j B_j/2)) exact (used here). close_iv.py's float r_j: below sqrt(kappa_j B_j/2) at 758 of 1500 blocks (first at block 1, max shortfall 2^121.9); above sqrt(.)+3 at 741 (max excess 2^121.7)
+  largest E_j <= 0.039843727
+  no-reserve check: max_J [T_J - E_J - E_{J+1} - (3/4+2^-39) 2^-98] <= -2.638E-65  (<= 0)
+  max_{1<=J<1500} [sum_{j<J} E_j + T_J] <= 0.753150125380
+  sum_{j<1500} E_j <= 0.753150125380   (with close_iv.py's r_j: <= 0.753150125380)
+  tail j >= 1500: invariant c* = B_G/S_{G-1} with 0.11 < c* < 0.1101 (exact integers), ratio bound rho <= 0.9078; tail <= 1.838E-63
+  certified slack = 0.8763439857073 - sum E - tail >= 0.12319386032
+  tolerance: slack / sum E ~ 0.1636
+  a_1 = S_1 - dmin_1 L3 + 1 (no log2 t) <= 2^120.39238  (< 2^120.393)
+
+[4] all-J bounds (extrema over J >= 1 of the bounding functions, attained at B = B_2; paper Section 5.2)
+  row A, B_2 = 2^120.4136
+    R_J / B_J                                <= 9.041252E-17   (<= 2^-53.296)   need <= 2^-50 (proof of (G2))
+    mu zeta_J / ellmax_J                     <= 6.211882E-17   (<= 2^-53.837)   need <= 1 (N <= N*)
+    Delta_J / log2(s/t)                      <= 6.251022E-17   (<= 2^-53.828)   need <= 2^-53 gives factor 1 + 2^-52 in (T3)
+    (dT_J + 1) L3 / B_J                      <= 0.8796542      (<= 2^-0.184)   need <= 1 (terminal packing with integer Q)
+    [log2(s_w/t) - log2 off(v)] / B_{J+1}    >= 0.2632155      (>= 2^-1.926)   need > 0 (window lower end)
+  row B, B_2 = 2^119.8730
+    R_J / B_J                                <= 1.090416E-16   (<= 2^-53.025)   need <= 2^-50 (proof of (G2))
+    mu zeta_J / ellmax_J                     <= 7.485818E-17   (<= 2^-53.568)   need <= 1 (N <= N*)
+    Delta_J / log2(s/t)                      <= 7.538468E-17   (<= 2^-53.558)   need <= 2^-53 gives factor 1 + 2^-52 in (T3)
+    (dT_J + 1) L3 / B_J                      <= 0.8796542      (<= 2^-0.184)   need <= 1 (terminal packing with integer Q)
+    [log2(s_w/t) - log2 off(v)] / B_{J+1}    >= 0.2632155      (>= 2^-1.926)   need > 0 (window lower end)
+
+[5] seed: Lean elementary schedule generalised from a = 155 (exact integers)
+  sanity, Lean's own case: q* = 6322392205531917878205233964253799528824016493120 = 2^162.11302, i = 145 admissible at a = 155: True; minimal (a, i-range) = (155, (140, 146))
+  final saving at a = 155, i = 145: 2^(a-1-i) - 2 = 510 (Lean hcrit uses 510)
+  row A: minimal a = 116, admissible i in (72, 108); a - 1 = 115 admissible: None
+         largest q for a: 8847673846943346279015965744991043951 = 2^122.7347 (margin >= 0.610 bits); largest q for a - 1: 2^121.7211
+         height (s+1) 2 3^l <= 2^(2^(a+1)-2): margin >= 3.4479E+34 bits;  16544 < s: True;  s <= 2^320: True;  l <= q + s - 1: True
+  row B: minimal a = 115, admissible i in (98, 107); a - 1 = 114 admissible: None
+         largest q for a: 4382298548603394518479738901861761390 = 2^121.7211 (margin >= 0.137 bits); largest q for a - 1: 2^120.7074
+         height (s+1) 2 3^l <= 2^(2^(a+1)-2): margin >= 1.7239E+34 bits;  16544 < s: True;  s <= 2^320: True;  l <= q + s - 1: True
+
+[6] K arithmetic: e = 2^(a+1), H = 2^(2^(a+1)-2), so 2^e = 4H; density 1/2^2^e, K = a + 1
+  row A: a = 116, e = 2^117, H = 2^(2^117 - 2), K = 117
+    Lean-shaped, c = covExp = 2^352, R = s = 2^116: c >= covExp True; 3e10 R <= 693 c True; 5 + c + H <= 2^e True; 212 + 3H <= 2^e True
+    Lean-shaped, c = covExp = 2^352, R = 2^320: c >= covExp True; 3e10 R <= 693 c True; 5 + c + H <= 2^e True; 212 + 3H <= 2^e True
+    paper, c = 2^125, r <= 2^116: Syracuse clock True, Collatz clock True, 0.012 c ln2 >= 3r+1 True, c+1 >= a_1 True, c + 3 + H <= 2^e True, 184 + 3H <= 2^e True
+    paper, c = 2^352, r <= 2^116: Syracuse clock True, Collatz clock True, 0.012 c ln2 >= 3r+1 True, c+1 >= a_1 True, c + 3 + H <= 2^e True, 184 + 3H <= 2^e True
+    least c for 0.012 c ln2 >= 3r + 1: <= 2^124.495;  for Lean's 3e10 R <= 693c with R = 2^320: <= 2^345.368
+  row B: a = 115, e = 2^116, H = 2^(2^116 - 2), K = 116
+    Lean-shaped, c = covExp = 2^352, R = s = 2^115: c >= covExp True; 3e10 R <= 693 c True; 5 + c + H <= 2^e True; 212 + 3H <= 2^e True
+    Lean-shaped, c = covExp = 2^352, R = 2^320: c >= covExp True; 3e10 R <= 693 c True; 5 + c + H <= 2^e True; 212 + 3H <= 2^e True
+    paper, c = 2^124, r <= 2^115: Syracuse clock True, Collatz clock True, 0.012 c ln2 >= 3r+1 True, c+1 >= a_1 True, c + 3 + H <= 2^e True, 184 + 3H <= 2^e True
+    paper, c = 2^352, r <= 2^115: Syracuse clock True, Collatz clock True, 0.012 c ln2 >= 3r+1 True, c+1 >= a_1 True, c + 3 + H <= 2^e True, 184 + 3H <= 2^e True
+    least c for 0.012 c ln2 >= 3r + 1: <= 2^123.495;  for Lean's 3e10 R <= 693c with R = 2^320: <= 2^345.368
+
+[7] constants
+  1/ln(4/3) in [3.4760594967, 3.4760594968];  (1+2^-52)/ln(4/3) <= 3.476059497  (< 3.4881, gap >= 0.012040)
+  1/ln2 + ln6 (1+2^-52)/(ln2 ln(4/3)) <= 10.428178491  (< 10.46, gap >= 0.031821)
+  census error (20/3)(2^-47 + 2^-419 + 2^-39) <= 2^-36.2574  (< 2^-36)
+  (Prop. 7.1 assumes Z_0(t) >= 0.8763439857073, the mean bound, so step 2 uses the certified slack)
+  row A: beta^term >= 2^-180.7662 t^-14/11;  #Src >= (Y/4)(1-2/t) beta/t >= 2^-182.7691 t^-25/11 Y  (t >= 2^10)
+  row B: beta^term >= 2^-180.0210 t^-14/11;  #Src >= (Y/4)(1-2/t) beta/t >= 2^-182.0239 t^-25/11 Y  (t >= 2^10)
+
+[8] sanity checks
+  binary words of length <= 9, n <= 300 (306600 pairs): validity <=> n = off (mod 3^d) for 3x+1, forward parities, n = wt src + off; validity <=> n = -off (mod 3^d) for 3x-1: 0 failures
+  5x+1: weight exponent per bit at d = S/2 is log2(5)/2 - 1 = +0.1610 > 0, so 5^(Q+d) 2^-S <= 2^-40 fails; offset terms 5^(c_(i-1)) 2^-i = 2^((+0.1610 + o(1)) i) grow a.s., so off_5 -> infinity a.s. and P(off_5 <= A') -> 0 for every fixed A' (no A')
+  3x+1: weight exponent per bit at d = S/2 is log2(3)/2 - 1 = -0.2075 (= -mu)
+
+ALL ASSERTIONS PASSED
