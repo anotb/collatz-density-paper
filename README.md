@@ -20,7 +20,7 @@ This improves, with the same clocks, the exponent 163 in Kenny Lau's theorem (fo
 | 116 | fixed binary time, q ≈ 2^121.58 | none | formally verified in Lean 4 ([collatz-density-116](https://github.com/anotb/collatz-density-116)) |
 | 156 | Lau's, q ≈ 2^162.11 | none | formally verified in Lean 4 ([collatz-density-156](https://github.com/anotb/collatz-density-156)) |
 | 75 | hybrid | Korobov's bound (base-2, p = 3 case) | written proof |
-| 90 | fixed binary time | Korobov's bound (base-2, p = 3 case) | written proof |
+| 90 | fixed binary time | Korobov's bound (base-2, p = 3 case) | formally verified in Lean 4, with Korobov's bound as a hypothesis ([collatz-density-116](https://github.com/anotb/collatz-density-116)) |
 | 118 | Lau's | Korobov's bound (base-2, p = 3 case) | formally verified in Lean 4, with Korobov's bound as a hypothesis ([collatz-density-156](https://github.com/anotb/collatz-density-156)) |
 
 ## Verification

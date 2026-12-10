@@ -48,7 +48,7 @@
 \newcommand{\LauURL}{https://hexagonmath.org/2610.00249v2}
 \newcommand{\AxiomURL}{https://github.com/AxiomMath/CollatzPositiveDensity/tree/c2e1f71e5ac8f54292d633cda70d23853c4e2c42}
 \newcommand{\DavisURL}{https://github.com/1337isnot1337/collatz/blob/4cb67ce4ef9c614cda1f5d560f67f852877a957f/research/lau-density-constants.md}
-\newcommand{\RepoOneOneSixURL}{https://github.com/anotb/collatz-density-116/tree/71a4a3c68da3bb47c2e437e207a1cc644e4365ed}
+\newcommand{\RepoOneOneSixURL}{https://github.com/anotb/collatz-density-116/tree/501d4ec4adde02e97df3195695ce84460321a9c8}
 \newcommand{\RepoOneFiveSixURL}{https://github.com/anotb/collatz-density-156/tree/bd126fa5636426b91b5911eaa1ba5340e9cc7d7f}
 \newcommand{\CertURL}{https://github.com/anotb/collatz-hybrid-certificate/tree/6b3908eeae777e1d4e58a38e45ac139b5fc0637b}
 \newcommand{\CertReleaseURL}{https://github.com/anotb/collatz-hybrid-certificate/releases/tag/v1.0}
@@ -84,7 +84,7 @@ and iterated \(3\)-adic van der Corput differencing build a multi-step backward
 seed from \(1\) in any class modulo \(3^q\). With Lau's original profile, the
 fixed-length chain and elementary seed give exponent \(116\), formally verified
 in Lean~4. Assuming the base-\(2\) case of Korobov's 1972 exponential-sum bound
-gives exponents \(75\) and \(90\) on the two conductors; on Lau's original
+gives exponents \(75\) and \(90\) on the two conductors, the latter formally verified in Lean; on Lau's original
 conductor, the seed gives Lean-verified exponents \(156\) and (assuming
 Korobov's bound) \(118\).
 \end{abstract}
@@ -257,12 +257,12 @@ Result & \(K\) & Chain \& conductor \(q\) & Seed & Status & Proof \\
 Theorem~\ref{thm:main} & \(94\) & Hybrid fixed-time, \(q \approx 2^{98.37}\) & Elementary vdC & Manuscript + cert. & Section~\ref{subsec:hybrid-elementary} \\
 Theorem~\ref{thm:rowB116} & \(116\) & Row~B fixed-time, \(q \approx 2^{121.58}\) & Elementary vdC & Lean~4 \cite{repo116} & Section~\ref{subsec:final} \\
 Theorem~\ref{thm:k75} & \(75\) & Hybrid fixed-time, \(q \approx 2^{98.37}\) & Korobov \eqref{eq:korobov} & Manuscript + cert. & Section~\ref{subsec:hybrid-kor} \\
-Theorem~\ref{thm:k90} & \(90\) & Row~B fixed-time, \(q \approx 2^{121.58}\) & Korobov \eqref{eq:korobov} & Manuscript + cert. & Section~\ref{subsec:k90} \\
+Theorem~\ref{thm:k90} & \(90\) & Row~B fixed-time, \(q \approx 2^{121.58}\) & Korobov \eqref{eq:korobov} & Lean~4 \cite{repo116}\({}^\dagger\) & Section~\ref{subsec:k90} \\
 Theorem~\ref{thm:156} & \(156\) & Lau chain, \(q_* \approx 2^{162.11}\) & Elementary vdC & Lean~4 \cite{repo156} & Section~\ref{subsec:elem-seed} \\
 Theorem~\ref{thm:118} & \(118\) & Lau chain, \(q_* \approx 2^{162.11}\) & Korobov \eqref{eq:korobov} & Lean~4 \cite{repo156}\({}^\dagger\) & Section~\ref{subsec:korobov} \\
 \bottomrule
 \end{tabular}
-\caption{Summary of density theorems proved in this paper. All six use the clocks \(\lfloor 10.46 \log n \rfloor\) (ordinary) and \(\lfloor 3.4881 \log n \rfloor\) (Syracuse). \({}^\dagger\)Theorem~\ref{thm:118} is formalized with \eqref{eq:korobov} as an explicit hypothesis.}
+\caption{Summary of density theorems proved in this paper. All six use the clocks \(\lfloor 10.46 \log n \rfloor\) (ordinary) and \(\lfloor 3.4881 \log n \rfloor\) (Syracuse). \({}^\dagger\)Theorems~\ref{thm:k90} and~\ref{thm:118} are formalized with \eqref{eq:korobov} as an explicit hypothesis.}
 \label{tab:results}
 \end{table}
 
@@ -394,15 +394,15 @@ formalized conductor \(q_*\)). The resulting seed satisfies
 \(1/2^{2^{2^{a+1}}}\).
 
 \paragraph{Formalization status.}
-The solution files (\texttt{Solution.lean}) for Theorem~\ref{thm:rowB116} in
+The solution files (\texttt{Solution.lean}) for Theorems~\ref{thm:rowB116} and~\ref{thm:k90} in
 \cite{repo116} and for Theorems~\ref{thm:156} and~\ref{thm:118} in
 \cite{repo156} are formally verified in Lean~4, sorry-free, and depend only on
 the three standard axioms {\small\texttt{propext}},
 {\small\texttt{Classical.choice}}, and {\small\texttt{Quot.sound}} (with
-\eqref{eq:korobov} as an explicit hypothesis for Theorem~\ref{thm:118}); the
+\eqref{eq:korobov} as an explicit hypothesis for Theorems~\ref{thm:k90} and~\ref{thm:118}); the
 comparison files {\small\texttt{Challenge.lean}} contain intentional
-{\small\texttt{sorry}} placeholders. Theorems~\ref{thm:main}, \ref{thm:k75},
-and~\ref{thm:k90} are manuscript proofs backed by exact rational and
+{\small\texttt{sorry}} placeholders. Theorems~\ref{thm:main} and~\ref{thm:k75}
+are manuscript proofs backed by exact rational and
 outward-rounded interval certificates and are not formalized in Lean
 (Section~\ref{sec:formalization}).
 
@@ -3394,15 +3394,19 @@ criterion on the displayed conductor.
 Theorem~\ref{thm:rowB116} (the Row~B fixed-binary-time theorem with density
 \(1/2^{2^{2^{116}}}\), including both the Syracuse and ordinary-clock
 endpoints) is formally verified in Lean~4 in the repository \cite{repo116}
-(commit {\small\texttt{71a4a3c6}}). The proof-bearing file
+(commit {\small\texttt{501d4ec4}}). The proof-bearing file
 {\small\texttt{Solution.lean}} and its supporting modules are sorry-free and
 depend only on the three standard axioms {\small\texttt{propext}},
 {\small\texttt{Classical.choice}}, and {\small\texttt{Quot.sound}} (as in
 \cite{repo156}, {\small\texttt{Challenge.lean}} contains the benchmark
 comparison statements with intentional {\small\texttt{sorry}} placeholders).
-Theorems~\ref{thm:main}, \ref{thm:k75}, and~\ref{thm:k90} are manuscript proofs
-backed by exact rational and outward-rounded interval certificates and are not
-formalized in Lean.
+The same repository formalizes Theorem~\ref{thm:k90}, with \eqref{eq:korobov}
+stated as the hypothesis {\small\texttt{KorobovThm4Base2}}; its Lean proof uses the
+common-endpoint estimate in the proof of Theorem~\ref{thm:k90} and the uniform
+window bound of Lemma~\ref{lem:kor-window} (module
+{\small\nolinkurl{Level/FixedTime/Korobov.lean}}). Theorems~\ref{thm:main}
+and~\ref{thm:k75} are manuscript proofs backed by exact rational and
+outward-rounded interval certificates and are not formalized in Lean.
 
 Theorems~\ref{thm:156} and \ref{thm:118} are formally verified in Lean~4 in the
 repository \cite{repo156} (commit {\small\texttt{bd126fa5}}, building unchanged
@@ -3444,8 +3448,7 @@ hybrid proofs of Theorems~\ref{thm:main} and~\ref{thm:k75}. Not formalized in
 Lean for Theorems~\ref{thm:main} and~\ref{thm:k75} are
 Proposition~\ref{prop:hybrid-mixing}, the level-\(26\) certificate, and the
 instantiation of the fixed-binary-time chain at the hybrid parameters
-(\(\kappa_0 = 45\), the hybrid \(S_0\), and the \(2^{-38}\) all-\(J\) bounds), the elementary seed schedule at \(a = 93\), the Korobov seed at the hybrid conductor, and the general-schedule statements of Sections~\ref{sec:propagation}--\ref{sec:terminal};
-likewise, Theorem~\ref{thm:k90} is not formalized in Lean.
+(\(\kappa_0 = 45\), the hybrid \(S_0\), and the \(2^{-38}\) all-\(J\) bounds), the elementary seed schedule at \(a = 93\), the Korobov seed at the hybrid conductor, and the general-schedule statements of Sections~\ref{sec:propagation}--\ref{sec:terminal}.
 
 All numerical assertions for the Row~A and Row~B fixed-binary-time schedules
 are certified by the Python verification script {\small\nolinkurl{anc/verify.py}}
@@ -3887,7 +3890,7 @@ GitHub repository (commit \texttt{c2e1f71e}), October 2026.
 
 \bibitem{repo116} R.~Banthia.
 \href{\RepoOneOneSixURL}{\emph{collatz-density-116}: Lean formalization of the explicit Collatz density \(1/2^{2^{2^{116}}}\)}.
-GitHub repository (commit \texttt{71a4a3c6}), December 2026.
+GitHub repository (commit \texttt{501d4ec4}), December 2026.
 
 \bibitem{repo156} R.~Banthia.
 \href{\RepoOneFiveSixURL}{\emph{collatz-density-156}: Lean formalization of explicit Collatz densities \(1/2^{2^{2^{156}}}\) and \(1/2^{2^{2^{118}}}\)}.
