@@ -25,7 +25,7 @@ This improves, with the same clocks, the exponent 163 in Kenny Lau's theorem (fo
 
 ## Verification
 
-`anc/` holds the scripts that certify every numerical assertion, with their captured outputs. Section 9 of the paper describes each one. The row A/B and K = 90 scripts use only the Python standard library; the hybrid scripts need mpmath, and the base-certificate replay also needs Python 3.11 or later and NumPy.
+`anc/` holds the scripts that certify every numerical assertion, with their captured outputs. Section 9 of the paper describes each one. `anc/verify_k90.py` uses only the Python standard library; the others need mpmath, and the base-certificate replay also needs Python 3.11 or later and NumPy. Run them from the repository root.
 
 ```
 PYTHONIOENCODING=utf-8 python anc/verify.py       # fixed-binary-time rows A and B (K = 116)
