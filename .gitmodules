@@ -1,0 +1,9 @@
+[submodule "lean/collatz-density-87"]
+	path = lean/collatz-density-87
+	url = https://github.com/anotb/collatz-density-87.git
+[submodule "lean/collatz-density-116"]
+	path = lean/collatz-density-116
+	url = https://github.com/anotb/collatz-density-116.git
+[submodule "lean/collatz-density-156"]
+	path = lean/collatz-density-156
+	url = https://github.com/anotb/collatz-density-156.git

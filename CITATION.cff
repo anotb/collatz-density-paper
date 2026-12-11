@@ -1,0 +1,16 @@
+cff-version: 1.2.0
+message: "If you use this work, please cite it as below."
+title: "An improved explicit positive-density theorem for the Collatz problem"
+authors:
+  - family-names: Banthia
+    given-names: Rahil
+date-released: 2026-12-11
+url: "https://github.com/anotb/collatz-density"
+repository-code: "https://github.com/anotb/collatz-density"
+license: CC-BY-4.0
+type: article
+keywords:
+  - Collatz problem
+  - positive density
+  - Lean 4
+  - exponential sums
