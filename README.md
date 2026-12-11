@@ -12,31 +12,30 @@ This improves, with the same clocks, the exponent 163 in Kenny Lau's theorem (fo
 2. Keeping Lau's triangle geometry, stopping the reward collection thirteen pair steps early, and closing the base case of his Fourier induction by certified computations through level 26. This lowers q to about 2^98.37.
 3. Building a multi-step backward seed from 1 in any class modulo 3^q by Fourier covering modulo powers of 3 and iterated 3-adic van der Corput differencing.
 
-With this elementary seed the hybrid chain gives exponent 94. An explicit form of the classical Vinogradov mean-value method, combined with finite Fourier analysis, then lowers the exponents to 72 (hybrid) and 87 (Lau's profile, fixed binary time). This removes the dependence on Korobov's 1972 exponential-sum estimate that the earlier bounds 75 and 90 assumed.
+Elementary iterated 3-adic van der Corput differencing in the seed gives exponents 94 on the hybrid profile, 116 on Lau's bootstrap profile and 156 on Lau's original conductor. An explicit form of the classical Vinogradov mean-value method, combined with finite Fourier analysis, sharpens the window estimates to give 72 on the hybrid profile and 87 on Lau's bootstrap profile.
 
 ## All results in the paper
 
-| Exponent K in 1/2^2^2^K | Conductor | Assumptions | Status |
-|---|---|---|---|
-| 72 (Theorem 1.1) | hybrid, q ≈ 2^98.37 | none | written proof; certificate below |
-| 87 (Theorem 1.2) | fixed binary time, q ≈ 2^121.58 | none | written proof; certificate below |
-| 94 | hybrid | none | written proof (elementary seed); certificate below |
-| 116 | fixed binary time, q ≈ 2^121.58 | none | formally verified in Lean 4 ([collatz-density-116](https://github.com/anotb/collatz-density-116)) |
-| 156 | Lau's, q ≈ 2^162.11 | none | formally verified in Lean 4 ([collatz-density-156](https://github.com/anotb/collatz-density-156)) |
-| 75 | hybrid | Korobov's bound (base-2, p = 3 case) | written proof; superseded by 72 |
-| 90 | fixed binary time | Korobov's bound (base-2, p = 3 case) | formally verified in Lean 4, with Korobov's bound as a hypothesis ([collatz-density-116](https://github.com/anotb/collatz-density-116)); superseded on paper by 87 |
-| 118 | Lau's | Korobov's bound (base-2, p = 3 case) | formally verified in Lean 4, with Korobov's bound as a hypothesis ([collatz-density-156](https://github.com/anotb/collatz-density-156)) |
+| Exponent K in 1/2^2^2^K | Profile and conductor | Status |
+|---|---|---|
+| 72 (Theorem 1.1) | hybrid, q ≈ 2^98.37 | paper proof with exact and GPU certificates (below) |
+| 87 (Theorem 1.2) | Lau's bootstrap profile, fixed binary time, q ≈ 2^121.58 | formally verified in Lean 4 ([collatz-density-87](https://github.com/anotb/collatz-density-87), [verified build](https://github.com/anotb/collatz-density-87/actions/runs/48803514182)) |
+| 94 (Theorem 1.3) | hybrid, elementary seed | paper proof with certificates (below) |
+| 116 (Theorem 1.4) | Lau's bootstrap profile, elementary seed | formally verified in Lean 4 ([collatz-density-116](https://github.com/anotb/collatz-density-116), [Palomar](https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-11-000043&version=1)) |
+| 156 (Theorem 1.5) | Lau's original conductor, q ≈ 2^162.11 | formally verified in Lean 4 ([collatz-density-156](https://github.com/anotb/collatz-density-156), [Palomar](https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-11-000024&version=1)) |
+
+All five are unconditional. The registered packages at 116 and 156 also prove 90 and 118 under Korobov's 1972 exponential-sum estimate as an explicit hypothesis.
 
 ## Verification
 
-`anc/` holds the scripts that certify every numerical assertion, with their captured outputs. Section 10 of the paper describes each one. `anc/verify_k90.py` and `anc/verify_korfree.py` use only the Python standard library; the others need mpmath, and the base-certificate replay also needs Python 3.11 or later and NumPy. Run them from the repository root.
+`anc/` holds the scripts that certify every numerical assertion, with their captured outputs. Section 10 of the paper describes them. `anc/verify_k90.py` and `anc/verify_korfree.py` use only the Python standard library; the others need mpmath, and the base-certificate replay also needs Python 3.11 or later and NumPy. Run them from the repository root.
 
 ```
 PYTHONIOENCODING=utf-8 python anc/verify.py       # fixed-binary-time rows A and B (K = 116)
-python anc/verify_k90.py                          # Korobov exponent 90
-python anc/verify_korfree.py                      # Korobov-free windows, exponents 87 and 72
-python anc/hybrid/verify.py                       # hybrid chain and seed (K = 94, and the chain for K = 72)
-python anc/hybrid/verify_korobov.py               # Korobov exponent 75
+python anc/verify_k90.py                          # optional: conditional exponent 90 (Korobov)
+python anc/verify_korfree.py                      # explicit finite windows (Vinogradov method), K = 87 and 72
+python anc/hybrid/verify.py                       # hybrid chain and seed (K = 94) and the chain for K = 72
+python anc/hybrid/verify_korobov.py               # optional: conditional exponent 75 (Korobov)
 ```
 
 Each should reproduce the matching `*_out.txt`. The level-26 block-sum tables used by `anc/hybrid/base_certificate.py` are about 261 MB and live in the companion repository [collatz-hybrid-certificate](https://github.com/anotb/collatz-hybrid-certificate) (release v1.0), with replay instructions there.
