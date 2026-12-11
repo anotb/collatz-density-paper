@@ -1,25 +1,22 @@
 # Explicit positive density for Collatz convergence
 
-For every integer N ≥ 1, at least ⌊N / 2^2^2^72⌋ odd positive integers n < N reach 1 within ⌊10.46 log n⌋ Collatz steps (and within ⌊3.4881 log n⌋ Syracuse steps).
+For every integer $N\ge1$, at least $\lfloor N/2^{2^{2^{72}}}\rfloor$ odd positive integers $n<N$ reach 1 within $\lfloor10.46\ln n\rfloor$ Collatz steps and $\lfloor3.4881\ln n\rfloor$ Syracuse steps. This improves the exponent 163 in Kenny Lau’s theorem to 72 using a proof and a GPU certificate.
 
-This improves the exponent 163 in Kenny Lau’s theorem, formalized by Axiom Math. The bound at 72 uses a GPU certificate. The strongest Lean proof gives $K=\log_2(139\cdot10^{24})\approx86.8452$ and counts starts in the smaller interval $N/5<n<N$. The next revision of the paper will include this result.
+The strongest bound proved in Lean is $K=\log_2(139\cdot10^{24})\approx86.8452$. It also puts the starts in $N/5<n<N$ and shortens both time bounds. The current paper gives 87 for the Lean result. The next revision will include the improvement.
 
-For a plain-language account of how the exponent came down, see [the Collatz note in Discovery Notes](https://github.com/anotb/discovery-notes/blob/main/mathematics-and-sat/collatz-density.md).
+[Paper](collatz-density.pdf) · [LaTeX source](main.tex) · [Discovery Notes](https://github.com/anotb/discovery-notes/blob/main/mathematics-and-sat/collatz-density.md)
 
-![Explicit Collatz density bounds: 163 (Lau), 156, 116 and 87 in Lean 4, 72 by paper proof and GPU certificate](figures/bounds.png)
-
-**Paper:** [collatz-density.pdf](collatz-density.pdf) · [LaTeX source](main.tex)
 *An improved explicit positive-density theorem for the Collatz problem*, Rahil Banthia, December 2026.
 
 ## Results
 
-| K in 1/2^2^2^K | What it adds | Verified by |
+| $K$ in $1/2^{2^{2^K}}$ | What it adds | Verified by |
 |---|---|---|
 | 163 | Lau's theorem: 3-adic density chain with conductor q ≈ 2^162.11 and a one-step seed | Lean 4 (Axiom Math) |
 | **156** | a multi-step backward seed, built by Fourier covering modulo powers of 3 and 145 levels of iterated 3-adic van der Corput differencing; Lau's conductor | Lean 4, [collatz-density-156](https://github.com/anotb/collatz-density-156/tree/bd126fa5636426b91b5911eaa1ba5340e9cc7d7f) · [Palomar](https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-11-000024&version=1) |
 | **116** | the chain run on binary words in blocks of fixed length (fixed binary time), which lowers the conductor to q ≈ 2^121.58 | Lean 4, [collatz-density-116](https://github.com/anotb/collatz-density-116/tree/501d4ec4adde02e97df3195695ce84460321a9c8) · [Palomar](https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-11-000043&version=1) |
 | 94 | the hybrid profile: Lau's triangle geometry, reward collection stopped thirteen pair steps early, and the base case of the Fourier induction closed by exact computation through level 26; q ≈ 2^98.37 | paper proof + [GPU certificate](https://github.com/anotb/collatz-hybrid-certificate) |
-| **87** | explicit window estimates from the classical Vinogradov mean-value method, on the fixed-binary-time chain | Lean 4, [collatz-density-87](https://github.com/anotb/collatz-density-87/tree/b4f13fb5773eef57d9d4f98de1f6d2850a8ec2ce) · [verified build](https://github.com/anotb/collatz-density-87/actions/runs/48803514182) (Palomar review in progress) |
+| **87** | explicit window estimates from the classical Vinogradov mean-value method, on the fixed-binary-time chain | Lean 4, [collatz-density-87](https://github.com/anotb/collatz-density-87/tree/b4f13fb5773eef57d9d4f98de1f6d2850a8ec2ce) |
 | **≈86.8452** | $2^K=139\cdot10^{24}$. Odd starts in $(N/5,N)$ reach 1 within $\lfloor10.42818\ln n\rfloor$ ordinary and $\lfloor3.47606\ln n\rfloor$ Syracuse steps | Lean 4, [collatz-density-local](https://github.com/anotb/collatz-density-local/tree/14ccd3c647765f466add8bc22948a60ce4a3c3f9) |
 | **72** | the same Vinogradov windows on the hybrid profile | paper proof + [GPU certificate](https://github.com/anotb/collatz-hybrid-certificate) |
 
@@ -47,7 +44,7 @@ lean/                           Lean 4 packages (git submodules pinned to exact 
   collatz-density-87/           1/2^2^2^87
   collatz-density-116/          1/2^2^2^116
   collatz-density-156/          1/2^2^2^156
-figures/                        the figure above and the script that draws it
+figures/                        source for the original comparison chart
 ```
 
 The level-26 Fourier tables (about 261 MB) live in [collatz-hybrid-certificate](https://github.com/anotb/collatz-hybrid-certificate) (release v1.0) with replay instructions.
@@ -75,7 +72,7 @@ Each should reproduce the matching `*_out.txt`.
 **Lean.** Each package builds on its own with [elan](https://github.com/leanprover/elan):
 
 ```sh
-cd lean/collatz-density-87
+cd lean/collatz-density-local
 lake exe cache get
 lake build Challenge Solution
 ```
@@ -108,4 +105,4 @@ Rahil Banthia directed the investigation. Anthropic's Claude (via Claude Code), 
 
 ## License
 
-The paper (`main.tex`, `collatz-density.pdf`) and the figure are licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The scripts under `anc/` and `figures/` are licensed under [Apache-2.0](LICENSE). Each Lean package carries its own license.
+The paper (`main.tex`, `collatz-density.pdf`) is licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The scripts under `anc/` and `figures/` are licensed under [Apache-2.0](LICENSE). Each Lean package carries its own license.
