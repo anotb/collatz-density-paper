@@ -7,6 +7,3 @@
 [submodule "lean/collatz-density-156"]
 	path = lean/collatz-density-156
 	url = https://github.com/anotb/collatz-density-156.git
-[submodule "lean/collatz-density-local"]
-	path = lean/collatz-density-local
-	url = https://github.com/anotb/collatz-density-local.git
