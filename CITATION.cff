@@ -1,16 +1,30 @@
 cff-version: 1.2.0
-message: "If you use this work, please cite it as below."
-title: "An improved explicit positive-density theorem for the Collatz problem"
+message: "Please cite the paper corresponding to the result you use."
+title: "Explicit positive density for Collatz convergence"
+type: software
 authors:
   - family-names: Banthia
     given-names: Rahil
-date-released: 2026-12-11
-url: "https://github.com/anotb/collatz-density"
 repository-code: "https://github.com/anotb/collatz-density"
-license: CC-BY-4.0
-type: article
+license-url: "https://github.com/anotb/collatz-density#license"
+preferred-citation:
+  type: article
+  title: "Additive routing in the Collatz inverse tree"
+  authors:
+    - family-names: Banthia
+      given-names: Rahil
+  year: 2026
+  url: "https://github.com/anotb/collatz-density/blob/main/additive-routing/collatz-routing.pdf"
+references:
+  - type: article
+    title: "An improved explicit positive-density theorem for the Collatz problem"
+    authors:
+      - family-names: Banthia
+        given-names: Rahil
+    year: 2026
+    url: "https://github.com/anotb/collatz-density/blob/main/collatz-density.pdf"
 keywords:
   - Collatz problem
   - positive density
   - Lean 4
-  - exponential sums
+  - additive combinatorics
