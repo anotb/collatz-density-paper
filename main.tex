@@ -62,12 +62,12 @@
 \vspace{7pt}
 {\large Rahil Banthia\par}
 \vspace{4pt}
-10 December 2026
+11 December 2026
 \end{center}
 
 \begin{abstract}
 For every integer \(N \ge 1\), at least
-\(\lfloor N / 2^{2^{2^{94}}} \rfloor\) odd positive integers \(n < N\) reach
+\(\lfloor N / 2^{2^{2^{72}}} \rfloor\) odd positive integers \(n < N\) reach
 \(1\) within \(\lfloor 10.46 \log n \rfloor\) ordinary Collatz steps and
 \(\lfloor 3.4881 \log n \rfloor\) Syracuse steps. This improves, with the same
 clocks, the exponent \(163\) in Kenny Lau's theorem (formalized in Lean by Axiom
@@ -83,10 +83,15 @@ Fourier induction by certified computations through level \(26\), lowering
 and iterated \(3\)-adic van der Corput differencing build a multi-step backward
 seed from \(1\) in any class modulo \(3^q\). With Lau's original profile, the
 fixed-length chain and elementary seed give exponent \(116\), formally verified
-in Lean~4. Assuming the base-\(2\) case of Korobov's 1972 exponential-sum bound
-gives exponents \(75\) and \(90\) on the two conductors, the latter formally verified in Lean; on Lau's original
-conductor, the seed gives Lean-verified exponents \(156\) and (assuming
-Korobov's bound) \(118\).
+in Lean~4. The elementary hybrid certificate gives \(94\). An explicit form of the classical
+Vinogradov mean-value method, combined with finite Fourier analysis, lowers these
+exponents to \(87\) on Row~B and \(72\) on the hybrid profile. The latter uses
+the same certified level-\(26\) GPU Fourier tables as \(94\).
+The unconditional bounds \(72\) and \(87\) supersede the earlier hybrid
+bound \(75\) and Row~B bound \(90\), both conditional on Korobov's 1972
+exponential-sum estimate. The Row~B proof at \(90\) is verified in Lean
+with that estimate as a hypothesis. On Lau's original conductor, the
+Lean-verified bounds are \(156\) unconditionally and \(118\) under the same hypothesis.
 \end{abstract}
 
 \section{Introduction}
@@ -176,7 +181,26 @@ renewal-block chain with a fixed-binary-time chain, and then by sharpening
 Lau's bootstrap Fourier estimate via a stopped-horizon transfer backed by
 certified computations through level~\(26\).
 
-\begin{theorem}[Main theorem]\label{thm:main}
+Our best explicit density bounds come from the finite window estimate in
+Section~\ref{sec:korfree}. The two conductors give the following bounds.
+
+\begin{theorem}[Hybrid density, \(K=72\)]\label{thm:k72}
+For every integer \(N\ge1\), at least \(\lfloor N/2^{2^{2^{72}}}\rfloor\)
+odd positive integers \(n<N\) reach \(1\) within \(\lfloor10.46\log n\rfloor\)
+ordinary steps and \(\lfloor3.4881\log n\rfloor\) Syracuse steps.
+\end{theorem}
+
+\begin{theorem}[Row B density, \(K=87\)]\label{thm:k87}
+For every integer \(N\ge1\), at least \(\lfloor N/2^{2^{2^{87}}}\rfloor\)
+odd positive integers \(n<N\) reach \(1\) within \(\lfloor10.46\log n\rfloor\)
+ordinary steps and \(\lfloor3.4881\log n\rfloor\) Syracuse steps.
+\end{theorem}
+
+Theorem~\ref{thm:k72} uses the certified GPU Fourier tables through level
+\(26\) in Proposition~\ref{prop:hybrid-mixing}. Row~B uses Lau's bootstrap
+profile. The elementary seeds give the following earlier bounds.
+
+\begin{theorem}[Elementary hybrid certificate, \(K=94\)]\label{thm:main}
 For every integer \(N \ge 1\), at least \(\lfloor N / 2^{2^{2^{94}}} \rfloor\)
 odd positive integers \(n < N\) reach \(1\) within
 \(\lfloor 10.46 \log n \rfloor\) steps of \(C\) and within
@@ -196,10 +220,13 @@ odd positive integers \(n < N\) reach \(1\) within
 \end{theorem}
 
 The seeds in Theorems~\ref{thm:main} and~\ref{thm:rowB116} use only elementary
-\(3\)-adic van der Corput bounds. Replacing them by Korobov's 1972
-exponential-sum bound \cite[Theorem~4]{korobov}, stated in base-\(2\) form as
-\eqref{eq:korobov} in Section~\ref{subsec:korobov}, improves the top exponent
-on both conductors.
+\(3\)-adic van der Corput bounds. An earlier argument used the base-\(2\) case
+\eqref{eq:korobov} of Korobov's exponential-sum theorem \cite[Theorem~4]{korobov}
+to obtain \(75\) on the hybrid conductor and \(90\) on Row~B.
+Theorems~\ref{thm:k72} and~\ref{thm:k87} supersede these conditional bounds
+with unconditional exponents \(72\) and \(87\), respectively. We retain the
+earlier results for comparison and because the Row~B proof at \(90\) has been
+verified in Lean with \eqref{eq:korobov} as an explicit hypothesis.
 
 \begin{theorem}[Density \(1/2^{2^{2^{75}}}\) from Korobov's Theorem~4]\label{thm:k75}
 Assume the base-\(2\), \(p = 3\) case \eqref{eq:korobov} of Korobov's
@@ -243,26 +270,31 @@ odd positive integers \(n < N\) reach \(1\) within
 \(\lfloor 3.4881 \log n \rfloor\) steps of \(S\).
 \end{theorem}
 
-Table~\ref{tab:results} summarizes the six theorems, their conductors, seed
+Table~\ref{tab:results} summarizes the eight theorems, their conductors, seed
 methods, and verification status.
 
 \begin{table}[ht]
 \centering
 \small
 \setlength{\tabcolsep}{4pt}
-\begin{tabular}{@{}llllll@{}}
+\begin{tabular}{@{}llrlll@{}}
 \toprule
-Result & \(K\) & Chain \& conductor \(q\) & Seed & Status & Proof \\
+Theorem & Chain & \(K\) & Seed estimate & Verification & Proof\\
 \midrule
-Theorem~\ref{thm:main} & \(94\) & Hybrid fixed-time, \(q \approx 2^{98.37}\) & Elementary vdC & Manuscript + cert. & Section~\ref{subsec:hybrid-elementary} \\
-Theorem~\ref{thm:rowB116} & \(116\) & Row~B fixed-time, \(q \approx 2^{121.58}\) & Elementary vdC & Lean~4 \cite{repo116} & Section~\ref{subsec:final} \\
-Theorem~\ref{thm:k75} & \(75\) & Hybrid fixed-time, \(q \approx 2^{98.37}\) & Korobov \eqref{eq:korobov} & Manuscript + cert. & Section~\ref{subsec:hybrid-kor} \\
-Theorem~\ref{thm:k90} & \(90\) & Row~B fixed-time, \(q \approx 2^{121.58}\) & Korobov \eqref{eq:korobov} & Lean~4 \cite{repo116}\({}^\dagger\) & Section~\ref{subsec:k90} \\
-Theorem~\ref{thm:156} & \(156\) & Lau chain, \(q_* \approx 2^{162.11}\) & Elementary vdC & Lean~4 \cite{repo156} & Section~\ref{subsec:elem-seed} \\
-Theorem~\ref{thm:118} & \(118\) & Lau chain, \(q_* \approx 2^{162.11}\) & Korobov \eqref{eq:korobov} & Lean~4 \cite{repo156}\({}^\dagger\) & Section~\ref{subsec:korobov} \\
+\ref{thm:k72} & Hybrid & 72 & Finite window & Paper + cert. + GPU tables & \S\ref{subsec:kf-count}\\
+\ref{thm:k87} & Row B & 87 & Finite window & Paper + cert. & \S\ref{subsec:kf-count}\\
+\ref{thm:main} & Hybrid & 94 & Elementary vdC & Paper + cert. + GPU tables & \S\ref{subsec:hybrid-elementary}\\
+\ref{thm:rowB116} & Row B & 116 & Elementary vdC & Lean~4 \cite{repo116} & \S\ref{subsec:final}\\
+\ref{thm:k75} & Hybrid & 75 & Korobov (conditional) & Paper + cert. + GPU tables & \S\ref{subsec:hybrid-kor}\\
+\ref{thm:k90} & Row B & 90 & Korobov (conditional) & Lean~4 \cite{repo116} & \S\ref{subsec:k90}\\
+\ref{thm:156} & Lau & 156 & Elementary vdC & Lean~4 \cite{repo156} & \S\ref{subsec:elem-seed}\\
+\ref{thm:118} & Lau & 118 & Korobov (conditional) & Lean~4 \cite{repo156} & \S\ref{subsec:korobov}\\
 \bottomrule
 \end{tabular}
-\caption{Summary of density theorems proved in this paper. All six use the clocks \(\lfloor 10.46 \log n \rfloor\) (ordinary) and \(\lfloor 3.4881 \log n \rfloor\) (Syracuse). \({}^\dagger\)Theorems~\ref{thm:k90} and~\ref{thm:118} are formalized with \eqref{eq:korobov} as an explicit hypothesis.}
+\caption{Density bounds at the hybrid (\(q\approx2^{98.37}\)), Row~B
+(\(q\approx2^{121.58}\)) and Lau (\(q_*\approx2^{162.11}\)) conductors.
+All use the same ordinary and Syracuse clocks. The conditional rows assume
+\eqref{eq:korobov}.}
 \label{tab:results}
 \end{table}
 
@@ -275,12 +307,12 @@ the stopped-horizon Fourier estimate of Section~\ref{sec:hybrid-fourier} also
 reuses the triangle geometry, paid-passage bounds, and local-to-global chaining
 of \cite{lau}. We instantiate the fixed-binary-time chain at three parameter
 rows: \emph{Row~B} (using Lau's bootstrap profile \(\Mprof_{\mathrm{b}}\) with
-Lean-proved upper coefficients, giving Theorems~\ref{thm:rowB116}
+Lean-proved upper coefficients, giving Theorems~\ref{thm:k87}, \ref{thm:rowB116}
 and~\ref{thm:k90}), \emph{Row~A} (using his power-law envelope
 \(2^{96} x^{-1.45}\log x\), giving the fallback exponent \(117\) with a wider
 conductor margin), and the \emph{hybrid} row (Section~\ref{sec:hybrid-chain},
 using the stopped-horizon profile of Proposition~\ref{prop:hybrid-mixing} while
-retaining \(\Mprof_{\mathrm{o}}\) in the census, giving Theorems~\ref{thm:main}
+retaining \(\Mprof_{\mathrm{o}}\) in the census, giving Theorems~\ref{thm:k72}, \ref{thm:main}
 and~\ref{thm:k75}).
 
 The multi-step seed construction follows Section~7 of Cinna Davis's notes
@@ -294,7 +326,7 @@ coupling; and exponents down to \(31\) in later sections (the last marked there
 as pending independent review). They also report improved bootstrap prefactors,
 for example \(\log_2 B_F(\mathrm{b}) < 67.1201\) in Section~12 (by triangle
 exclusion) and \(< 38.29\) in Section~52 (with exact Fourier tables at small
-heights). Our Theorem~\ref{thm:main} instead uses the stopped Fourier bound,
+heights). Our hybrid Theorems~\ref{thm:k72} and~\ref{thm:main} use the stopped Fourier bound,
 fixed binary lengths, and a multi-step seed. We do not rely on these numerical
 results. The idea of closing the base case of Lau's bootstrap with exact
 Fourier data at small levels, used in Section~\ref{sec:hybrid-fourier}, was
@@ -304,7 +336,8 @@ argument and are independent of Davis's.
 
 Our contributions are the fixed-binary-time propagation chain, the
 stopped-horizon transfer and level-\(26\) Fourier certificate, complete written
-proofs of Theorems~\ref{thm:main}, \ref{thm:k75}, and~\ref{thm:k90} (exponents
+proofs of the finite-window bounds \(72\) and \(87\) and of
+Theorems~\ref{thm:main}, \ref{thm:k75}, and~\ref{thm:k90} (exponents
 \(94\), \(75\), and \(90\)), and the Lean~4 verification of
 Theorems~\ref{thm:rowB116}, \ref{thm:156}, and~\ref{thm:118} (exponents
 \(116\), \(156\), and \(118\)).
@@ -391,7 +424,9 @@ across conductors up to \(q + r - 1\) with \(\ell = r = 2^a\) and \(a = 93\)
 (for the hybrid conductor; \(a = 115\) for Row~B, and \(a = 155\) at the
 formalized conductor \(q_*\)). The resulting seed satisfies
 \(M < 2^{(r+1)L} \le 2^{2^{2^{a+1}-2}}\), yielding density
-\(1/2^{2^{2^{a+1}}}\).
+\(1/2^{2^{2^{a+1}}}\). For \(72\) on the hybrid row and \(87\) on Row~B,
+Theorem~\ref{thm:kf-window} supplies the required \(1/81\) bound at shorter
+window lengths by estimating the high conductors with a Vinogradov mean value.
 
 \paragraph{Formalization status.}
 The solution files (\texttt{Solution.lean}) for Theorems~\ref{thm:rowB116} and~\ref{thm:k90} in
@@ -404,7 +439,9 @@ comparison files {\small\texttt{Challenge.lean}} contain intentional
 {\small\texttt{sorry}} placeholders. Theorems~\ref{thm:main} and~\ref{thm:k75}
 are manuscript proofs backed by exact rational and
 outward-rounded interval certificates and are not formalized in Lean
-(Section~\ref{sec:formalization}).
+(Section~\ref{sec:formalization}). The new bounds \(87\) and \(72\) also have
+manuscript proofs. The Row~B theorem at \(116\) remains the strongest
+unconditional bound verified in Lean.
 
 \paragraph{Organization of the paper.}
 Section~\ref{sec:notation} fixes notation and collects the three external
@@ -420,7 +457,8 @@ Section~\ref{sec:assembly} completes the budget assembly for Row~A and Row~B
 and proves Theorems~\ref{thm:rowB116} and~\ref{thm:k90}.
 Section~\ref{sec:hybrid-chain} verifies the schedule hypotheses and rational
 budget for the hybrid row and proves Theorems~\ref{thm:main} and~\ref{thm:k75}.
-Section~\ref{sec:formalization} documents the Lean~4 formalizations and
+Section~\ref{sec:korfree} proves the finite window theorem and the \(87\) and \(72\)
+density bounds. Section~\ref{sec:formalization} documents the Lean~4 formalizations and
 computational verification. Appendix~\ref{app:tables} collects the certified
 schedule constants and tables, and Appendix~\ref{app:base-cert} gives the
 floating-point and layer-cake error analysis for the level-\(26\) base
@@ -582,7 +620,7 @@ Initial mean & Lemma~6.5 + \(29\)-block selector (Lemma~6.6) & Lemma~\ref{lem:la
 Terminal grouping & Lemma~6.10 (\(< j^2/82\) shift groups) & Eliminated: one family \(\FT_J(\ell_d)\) per class \(d\) \\
 Census window & \([X, 32X)\), constant \(44\) (Prop.~6.12) & \([X', 5X')\), constant \(20/3\) (Lemma~\ref{lem:census}) \\
 Step bounds & Per-step costs on values \(\ge 4096\) (Prop.~8.4) & Direct from \(s = (t-\off(u))2^L 3^{-D}\); clock gaps \(> 0.012,\, 0.031\) \\
-Seed & One-step seed, \(K = 163\) & Multi-step Fourier + \(3\)-adic vdC: \(K = 94\) hybrid (\(K = 116\) Row~B, Lean); Korobov: \(K = 75\) hybrid (\(K = 90\) Row~B) \\
+Seed & One-step seed, \(K = 163\) & Finite windows: \(K=72\) hybrid, \(87\) Row~B. Elementary vdC: \(94\) hybrid, \(116\) Row~B (Lean). \\
 \bottomrule
 \end{tabular}
 \caption{Comparison between Lau's propagation chain \cite{lau}, the Lean-verified Row~B fixed-binary-time chain, and the hybrid descent.}
@@ -1223,14 +1261,14 @@ the clipping base parameter, and \(M : [n_0, \infty) \to (0, \infty)\) is a
 mixing profile satisfying the hypothesis of Lemma~\ref{lem:transfer}. We
 instantiate this framework at three parameter rows:
 \begin{itemize}
- \item \emph{Row~B} (Theorems~\ref{thm:rowB116} and~\ref{thm:k90}):
+ \item \emph{Row~B} (Theorems~\ref{thm:k87}, \ref{thm:rowB116}, and~\ref{thm:k90}):
  \(S_0 = 11 \cdot 2^{119}\), \(\kappa_0 = 53\), and \(M = M_{\mathrm{exact}}\)
  (\(\Mprof_{\mathrm{b}}\) with the Lean-proved upper coefficients
  \eqref{eq:lean-b-constants}).
  \item \emph{Row~A} (fallback \(K = 117\)):
  \(S_0 = 2^{123}\), \(\kappa_0 = 53\), and
  \(M = M_{\mathrm{env}}(x) = 2^{96} x^{-1.45} \log x\).
- \item \emph{Hybrid row} (Theorems~\ref{thm:main} and~\ref{thm:k75},
+ \item \emph{Hybrid row} (Theorems~\ref{thm:k72}, \ref{thm:main}, and~\ref{thm:k75},
  Section~\ref{sec:hybrid-chain}):
  \(S_0 = 753595998914975242344841871360\), \(\kappa_0 = 45\), and
  \(M = M_{\mathrm{hyb}}\) from Proposition~\ref{prop:hybrid-mixing}.
@@ -2127,7 +2165,7 @@ and Table~\ref{tab:hybrid-summary}). In particular,
 \setlength{\tabcolsep}{4pt}
 \begin{tabular}{@{}llll@{}}
 \toprule
-Constant & Row~A (\(K = 117\)) & Row~B (\(K = 116\)) & Hybrid (\(K = 94,\,75\)) \\
+Constant & Row~A (\(117\)) & Row~B (\(87,90,116\)) & Hybrid (\(72,75,94\)) \\
 \midrule
 Initial length \(S_0\) & \(2^{123}\) & \(11 \cdot 2^{119}\) & \(753595998914975242344841871360\) \\
 Clipping base \(\kappa_0\) & \(53\) & \(53\) & \(45\) \\
@@ -2140,10 +2178,13 @@ Mixing profile \(M\) & \(M_{\mathrm{env}}\) & \(M_{\mathrm{exact}}\) & \(M_{\mat
 Reachability \(\alpha_1\) (T4) & \(< 2^{120.933}\) & \(< 2^{120.393}\) & \(< S_0 + B_1 + 1 < 2^{121}\) \\
 Clock \(C_{\mathrm{s}},\, C_{\mathrm{c}}\) (T3) & \(\le 3.47606,\, 10.42818\) & \(\le 3.47606,\, 10.42818\) & \(< 3.47606,\, 10.429\) \\
 Certified slack \(\varsigma\) & \(\ge 0.073496\) & \(\ge 0.123193\) & \(> 0.016\) (rational) \\
-Count prefactor (Prop.~\ref{prop:count}) & \(\ge 2^{-184}\) (\(c = 2^{125}\)) & \(\ge 2^{-184}\) (\(c = 2^{124}\)) & \(\ge 2^{-186}\) (\(c = 2^{121}\)) \\
+Count prefactor (Prop.~\ref{prop:count}) & \(\ge 2^{-184}\) (\(c = 2^{125}\)) & \(\ge 2^{-184}\) & \(\ge 2^{-186}\) (\(c = 2^{121}\)) \\
 \bottomrule
 \end{tabular}
-\caption{Certified schedule constants for Row~A, Row~B, and the hybrid row entering Lemmas~\ref{lem:growth}--\ref{lem:allJ} and Propositions~\ref{prop:propagation}, \ref{prop:terminal}, and~\ref{prop:count}.}
+\caption{Certified schedule constants in Lemmas~\ref{lem:growth}--\ref{lem:allJ}
+and Propositions~\ref{prop:propagation}, \ref{prop:terminal}, and~\ref{prop:count}.
+Column headings list the density exponents \(K\). On Row~B the clock cutoff is
+\(c=2^{129}\) for \(K=87,90\) and \(c=2^{124}\) for \(K=116\).}
 \label{tab:row-constants}
 \end{table}
 
@@ -3166,7 +3207,7 @@ Proposition~\ref{prop:count} with \(Y=N\) gives a count of at least
 both clocks (here \(t=M>2^{10}\)).
 \end{proof}
 
-\begin{remark}\label{rem:k89}
+\begin{remark}[Limit of Korobov's constant on Row~B]\label{rem:k89}
 At \(E=2^{89}\), the height condition \((r+1)L\le H=2^{E-2}\), and
 indeed any condition implying \(L\le 2^E\), forces \(\log_3 L<2E/3\),
 since \(3^2>2^3\). For Row~B,
@@ -3179,7 +3220,8 @@ with \(1\le m\le r-2\),
 \]
 The product of these factors exceeds \(1\), whereas \(L/(6\cdot3^q)<1\).
 Thus these Korobov window estimates cannot certify the covering product at
-\(K=89\), for any choice of window exponent or block count at this height.
+\(K=89\), for any choice of window exponent or block count at this height. Theorem~\ref{thm:k87} uses
+the different window estimate of Theorem~\ref{thm:kf-window}.
 \end{remark}
 
 \section{Fixed-time propagation at the hybrid conductor and proofs of Theorems~\ref{thm:main} and~\ref{thm:k75}}\label{sec:hybrid-chain}
@@ -3201,10 +3243,11 @@ Quantity & Hybrid parameters\\
 \(\kappa_j,\ r_j\) & \(45+2\log(B_j/B_1),\ \lceil\sqrt{\kappa_j B_j/2}\rceil\)\\
 Clock cutoff \(c\) & \(2^{121}\)\\
 Elementary \((r,\ell,K)\) & \((2^{93},2^{93},94)\) (Theorem~\ref{thm:main})\\
+Finite window \((r,\ell,K)\) & \((q/2,5\cdot2^{69},72)\) (Theorem~\ref{thm:k72})\\
 Korobov \((r,\ell,K)\) & \((q/2,2^{74},75)\) (Theorem~\ref{thm:k75})\\
 \bottomrule
 \end{tabular}
-\caption{Parameters for the fixed-binary-time chain at the hybrid conductor (verified in {\small\nolinkurl{anc/hybrid/verify.py}}, {\small\nolinkurl{anc/hybrid/rational_budget.py}}, and {\small\nolinkurl{anc/hybrid/verify_korobov.py}}).}
+\caption{Parameters for the fixed-binary-time chain at the hybrid conductor (verified in {\small\nolinkurl{anc/hybrid/verify.py}}, {\small\nolinkurl{anc/hybrid/rational_budget.py}}, {\small\nolinkurl{anc/hybrid/verify_korobov.py}}, and, for Theorem~\ref{thm:k72}, {\small\nolinkurl{anc/verify_korfree.py}}).}
 \label{tab:hybrid-params}
 \end{table}
 
@@ -3385,11 +3428,367 @@ It follows from the definition of \(\delta_{\mathrm{K}}\) that
 the last inequality being \(4x^2-3x+1>0\). But
 \(L/(6\cdot3^q)<3^{-q/2}\). Even using the separate endpoints, the
 Korobov factors fail the product test for every height-admissible
-choice of \(r,L\). Hence \(75\) is the least exponent certified by this
-criterion on the displayed conductor.
+choice of \(r,L\). Thus \(75\) is the least exponent certified here with Korobov's
+constant on the hybrid conductor. The finite window theorem gives \(72\)
+on this same conductor.
 \end{remark}
 
+\section{Explicit finite windows by the classical Vinogradov method}\label{sec:korfree}
+We combine Vinogradov's mean-value method \cite{vinogradov} with the
+double-sum argument used by Korobov for powers modulo prime powers
+\cite{korobov}. The lifting step and the recurrence belong to the
+\(p\)-adic approach of Linnik \cite{linnik} and Karatsuba \cite{karatsuba}.
+We rederive these estimates with explicit constants for the two conductors
+of this paper. The choice of shift length and moment bounds each normalized window sum
+by \(1/81\) at the lengths in Section~\ref{subsec:kf-count}.
+Bertrand's postulate is the only external number-theoretic input to
+the window proof. Write \(e(z)=\exp(2\pi i z)\).
+
+\begin{theorem}[Uniform finite window]\label{thm:kf-window}
+Let \(\ell,b,T\) be positive integers, \(T\ge3\), and set \(L=2\cdot3^\ell\),
+\(N_*=\lfloor(T-2)/b\rfloor\). Suppose
+\[
+ 3b+12\le\ell,\qquad \ell>3(5\cdot2^{41})+1,\qquad b\ge2^{69},
+ \qquad N_*<2^{38},\qquad b\ge1176N_*^2.
+\]
+For every \(3\le t<T\), every \(a\) prime to \(3\), and every integer
+\(x_0\ge0\), we have
+\[
+ \left|\sum_{x=x_0}^{x_0+L-1}e(a2^x/3^t)\right|\le L/81.
+\]
+\end{theorem}
+
+\subsection{Two applications of H\"older's inequality}
+All intervals here contain integers. Put \([X]=\{1,\ldots,X\}\). For a positive degree
+\(n\), positive moment \(k\), and rational numbers \(\xi_j=c_j/Q_j\) in lowest terms
+with \(Q_j>0\), define
+\[
+ S=\sum_{y,z\in[X]} e\Big(\sum_{j=1}^n\xi_j y^j z^j\Big),\qquad
+ m(\vec y)_j=\sum_{i=1}^k y_i^j,\quad A(v)=\#\{\vec y\in[X]^k:m(\vec y)=v\}.
+\]
+Write \(J_{k,n}(X)=\sum_v A(v)^2\), \(U_j=kX^j\). We claim
+\begin{equation}\label{eq:kf-fourier}
+ |S|^{k^2}\le X^{2k(k-1)}J_{k,n}(X)\prod_{j=1}^n
+ B_j,\qquad B_j=\min\{U_j,\sqrt{Q_j}+U_j/\sqrt{Q_j}\}.
+\end{equation}
+
+For one axis take any two intervals of length at most \(U\). The matrix \(e(cvw/Q)\)
+factors through reduction of the column indices modulo \(Q\), Fourier transformation
+on residues, and replication on the row interval. Summing into each residue has norm
+at most \(\sqrt{\lceil U/Q\rceil}\) by Cauchy--Schwarz, and replication has the same
+bound by counting copies. The middle matrix has squared norm \(Q\) by summing the finite
+geometric progression for two columns (\(c\) is a unit modulo \(Q\)). This also works
+for \(Q=1\). The composite norm is at most
+\(\sqrt Q\lceil U/Q\rceil\le\sqrt Q+U/\sqrt Q\). Another Cauchy--Schwarz
+bound by the square root of the number of entries gives \(U\). On the box \(\prod_j[k,kX^j]\)
+the matrix \(F_{vw}=e(\sum_j\xi_j v_jw_j)\) is the product of the axis transforms applied
+successively, one index at a time. For each axis sum the squared one-axis bounds over
+all the other indices. This proves \(\|F\|_{2\to2}\le\prod B_j\).
+
+For the H\"older steps put \(s_z=\sum_y e(\sum_j\xi_jy^jz^j)\). Define \(d_z=\overline{s_z^k}/|s_z|^k\)
+when \(s_z\ne0\), and \(d_z=1\) otherwise. H\"older and expansion give
+\[
+ |S|^k\le X^{k-1}\sum_z d_z s_z^k
+ =X^{k-1}\sum_v A(v)T_v,\quad
+ T_v=\sum_z d_z e(\sum_j\xi_j v_j z^j).
+\]
+The displayed sum on the right is real and nonnegative. Raise to the \(k\)-th power
+and apply weighted H\"older (triangle inequality followed by convexity), using \(\sum_v
+A(v)=X^k\). This gives the factor \(X^{k(k-1)}X^{k(k-1)}\) times \(\sum_v A(v)|T_v|^k\).
+Put \(d'_v=\overline{T_v^k}/|T_v|^k\) off its zeros and 1 on them. The last sum equals
+\[
+ \sum_{v,w} A(v)d'_v F_{vw} C(w),\qquad
+ C(w)=\sum_{m(\vec z)=w}\prod_i d_{z_i}.
+\]
+Thus \(|C(w)|\le A(w)\). With inner product conjugate-linear in its first slot, the
+test vector is \(\overline{A(v)d'_v}\), of squared norm \(J\). The other vector has
+squared norm at most \(J\). This proves \eqref{eq:kf-fourier} for even and odd \(k\),
+including zero inner sums.
+
+\subsection{An explicit mean-value recurrence}
+For the inhomogeneous count, lifting lemma and recurrence, compare
+Montgomery and Vaughan \cite[\S24.1, Lemmas~24.1 and~24.4 and the proof
+of Theorem~24.5]{montvaughan}. The one-prime split is also described
+in \cite{vinlecture}.
+For every integer \(m\ge2\), Bertrand's postulate gives a prime \(m<p<2m\).
+\paragraph{Orthogonality.} Write \(f_I(\theta)=\sum_{x\in I}e(\sum_{j=1}^n\theta_jx^j)\),
+and integrate with normalized measure over \([0,1]^n\). Expansion and the integral of
+a single integer-frequency exponential give \(\int|f_{[P]}|^{2h}=J_{h,n}(P)\). Equal
+power sums through \(n\) are invariant under a common integer translation by the binomial
+theorem in increasing degrees, and under nonzero integer dilation by cancellation. A
+single residue-class interval containing at most \(Y\) integers therefore has moment
+at most \(J_{h,n}(Y)\). For an inhomogeneous system on an interval with fixed difference
+of moment vectors \(d\), the count is \(\sum_v A(v)A(v-d)\le\sum_v A(v)^2\), by Cauchy--Schwarz
+and translation in the vector lattice. These facts apply also to translated intervals
+containing zero or negative integers.
+
+\paragraph{Lifting lemma.} Let \(p>n\) be prime. For fixed targets \(a_j\bmod p^j\),
+the number of ordered \(n\)-tuples modulo \(p^n\), pairwise distinct modulo \(p\), satisfying
+\(\sum_i z_i^j=a_j\bmod p^j\) for every \(j\), is at most \(n!p^{n(n-1)/2}\). Extend
+the \(j\)-th target in \(p^{n-j}\) ways to modulus \(p^n\). For a fixed extension the
+power sums modulo \(p\) determine the elementary symmetric functions: log differentiation
+of \(\prod_i(1+z_i u)\) gives \(j e_j=\sum_{i=1}^j(-1)^{i-1}e_{j-i}s_i\) with \(s_i=\sum_a
+z_a^i\), \(e_0=1\), and \(j\) is invertible. The monic polynomial with these roots fixes
+their multiset, giving at most \(n!\) orderings. Lifting from \(p^l\) to \(p^{l+1}\),
+write \(z_i'=z_i+p^l u_i\). For a fixed extension, the prescribed changes divided by
+\(p^l\) modulo \(p\) form a linear system with matrix \(jz_i^{j-1}\). Its determinant
+is \(n!\prod_{i<i'}(z_{i'}-z_i)\) up to sign. Hence there is exactly one lift for each
+solution at the previous level. Multiplication by the number of target extensions proves
+the claim. In an interval of length \(P\) each class modulo \(p^n\) has at most \(\lceil
+P/p^n\rceil\) representatives.
+
+\paragraph{One step.} Set \(\rho=1-1/n,\ D=n(n+1)/2\). Suppose \(n\ge120,\ n^2+n\le
+h\le5n^2,\ P^{1/n}\ge6n\), with \(P,h,n\) integral. Write \(W=P^{1/n}\), choose a Bertrand
+prime for \(m=\lfloor W/2\rfloor\), so \(W/3\le p\le W,\ p>n\). Set \(Y=\lceil P/p\rceil\),
+so \(P^\rho\le Y\le4P^\rho\). Define
+\[
+ E_h=2h/n+(3n-5)/2.
+\]
+Then
+\begin{equation}\label{eq:kf-step}
+ J_{h,n}(P)\le (16n)^{5h}P^{E_h}J_{h-n,n}(Y).
+\end{equation}
+
+To see this, count ordered pairs of \(h\)-tuples with equal power sums. In the nonsingular
+part both sides contain \(n\) distinct residues. A union bound over positions costs
+at most \(h^{2n}\); permutation puts the chosen coordinates first on each side. Write
+\(f=\sum_{c\bmod p} f_c\) for the residue-class sums on \([P]\). Write \(G\) for the
+exponential sum over ordered \(n\)-tuples with distinct residues, each term having the
+phase of its moment vector. At these fixed positions the count is \(\int |G|^2|f|^{2h-2n}\).
+For \(d=2h-2n\), the pointwise inequality \(|f|^d\le p^{d-1}\sum_c |f_c|^d\) bounds
+this by \(p^{2h-2n}\max_c\int |G|^2|f_c|^{2h-2n}\). The factor includes the sum over
+all \(p\) classes.
+
+Expand the last integral. Translate every entry by \(-c\). The residual \(2(h-n)\) entries
+are \(p u_i\) on one common interval of length at most \(Y\) after division by \(p\).
+Fix the \(n\) distinguished entries on the right (at most \(P^n\) choices). The distinguished
+left entries satisfy the lifting lemma, since the two distinguished sums of degree \(j\)
+must agree modulo \(p^j\). There are at most \(n!p^{n(n-1)/2}\lceil P/p^n\rceil^n\)
+choices. For each pair of distinguished tuples the remaining equations after division
+by \(p^j\) have fixed vector difference, hence at most \(J_{h-n,n}(Y)\) solutions. Since
+\(\lceil P/p^n\rceil\le 4^n\), the nonsingular contribution is at most
+\[
+ h^{2n}n!4^{n^2}\,P^{n+(2h-2n+n(n-1)/2)/n}J_{h-n,n}(Y).
+\]
+The displayed exponent is \(E_h\).
+
+In the singular part at least one side uses at most \(n-1\) classes. There are at most
+\(2p^{h+n-1}n^h\) ordered residue patterns: choose the side, an ordered list of \(n-1\)
+possible classes, an assignment of each position to that list, and the unrestricted
+classes on the other side. For each fixed pattern integrate the product of the \(2h\)
+individual class sums with the signs appropriate to the two sides. H\"older with exponent
+\(2h\) on each factor bounds the count by \(J_{h,n}(Y)\), by the class moment bound.
+This way there is no further sum over a free class. Orthogonality and \(|f_{[Y]}|\le
+Y\) give \(J_{h,n}(Y)\le Y^{2n}J_{h-n,n}(Y)\). The singular contribution is at most
+\[
+ 2n^h4^{2n} P^{(h+n-1)/n+2n\rho}J_{h-n,n}(Y).
+\]
+Its exponent is at most \(E_h\), since \(h\ge(n^2+3n-2)/2\). Finally \(h\le5n^2,\ h\ge
+n^2\) imply \(h^{2n}n!\le(5n^2)^{2n}n^n\le(16n)^{h}\) for \(n\ge120\) (use \(5n^2\le
+n^3,\ 7n\le h\)). Each of the last two prefactors is at most \((16n)^{3h}\), so their
+sum is bounded by \eqref{eq:kf-step}.
+
+\paragraph{Iteration.} For \(n\ge120,\ 0\le r\le4n,\ h=n^2+rn\), if \(P^{\rho^r/n}\ge6n\), then
+\begin{equation}\label{eq:kf-iterate}
+ J_{h,n}(P)\le (16n)^{10hr} P^{\,2h-D+D\rho^r}.
+\end{equation}
+At \(r=0\) the tuple count is at most \(P^{2h}\). For \(r>0\), \(Y\ge P^\rho\) preserves
+the length hypothesis for \(r-1\). Set \(a=2(h-n)-D+D\rho^{r-1}\in[0,2(h-n)]\). Replacing
+\(Y^a\) by \(4^{2h}P^{\rho a}\) in \eqref{eq:kf-step} costs at most \((16n)^{5h}\) additionally.
+The exponent satisfies \(E_h+\rho a=2h-D+D\rho^r\). The constants multiply to at most
+\((16n)^{10hr}\), proving \eqref{eq:kf-iterate}.
+
+At all the applications below \(X=3^b,\ b\ge2^{69},\ 120\le n<2^{38}\). Because \(\log(1-1/n)\ge-1/(n-1)\),
+\(\rho^{4n}\ge\exp(-480/119)>1/100\). Thus \(X^{\rho^{4n}/n}\ge6n\) by \(b>100n\log_2(6n)\).
+Here we use \(480/119<9/2\) and \(e^{9/2}<100\). At \(k=4n^2\) the defect in \eqref{eq:kf-iterate}
+is \(D\rho^{3n}<0.0253 n^2\), since \(e^3>20\) and \(D/n^2\le121/240\).
+The exponential estimates follow by the positive series for \(e^3\)
+through degree nine and \(e<2.7183\) (sum through degree nine and bound
+the remaining terms by a geometric series). For \(r=3n,\ k=4n^2\),
+the base-two logarithm of \((16n)^{10kr}(k+1)^n\), divided by \(n^2\),
+is at most \(120\cdot42n+80/n<b/10000\): here \(10kr/n^2=120n\),
+\(\log_2(16n)<42\), \(\log_2(k+1)<80\), and \(b/n\ge2^{31}\).
+Their product therefore costs at most \(X^{n^2/10000}\).
+For comparison, in degrees \(n\ge129\) Ford gives a mean-value bound with
+defect \(n^2/1000\) at a suitable moment \cite[Theorem~3]{ford}.
+Kerr, M\'erai and Shparlinski give a simplified form
+\cite[Lemma~2.4]{kms}. The recurrence above also covers \(120\le n\le128\).
+
+\subsection{Shift averaging and factorial clearing}
+For the high conductors \(40\ell<t<T\), we have
+\(120\le n=\lfloor(t-1)/b\rfloor\le N_*\).
+Put \(X=3^b\) and \(\tau=2\cdot3^{b-1}\).
+For an interval of length \(L\) starting at \(x_0\ge0\), first multiply \(a\) by \(2^{x_0}\)
+to reduce to a prefix. Write its sum as \(V\). Shifting this prefix by \(d=\tau yz\),
+\(y,z\in[X]\), changes it by at most \(2d\) (the terms leaving and entering each have
+modulus one). Average and interchange the three sums, then apply the triangle inequality
+in \(x\). We obtain
+\begin{equation}\label{eq:kf-shift}
+ |V|/L\le (2/3)3^{3b-\ell}+\max_{0\le x<L}|S_x|/X^2,\qquad
+ S_x=\sum_{y,z\in[X]} e(a2^x(2^\tau)^{yz}/3^t).
+\end{equation}
+Since \(3b+12\le\ell\), the endpoint cost is at most \(3^{-12}\).
+
+We have \(2^\tau=1+u3^b,\ 3\nmid u\): start from \(4=1+3\) and cube repeatedly, since
+\(v_3((1+v)^3-1)=v_3(v)+1\) for \(3\mid v,\ v\ne0\). Set \(n=\lfloor(t-1)/b\rfloor\),
+so \(bn<t\le b(n+1)\). In the binomial expansion at the nonnegative integer \(w=yz\),
+terms above \(n\) vanish modulo \(3^t\). With \((W)_i=\prod_{h=0}^{i-1}(W-h)\), use
+the polynomial
+\[
+ H(W)=\sum_{i=0}^n (n!/i!)(u3^b)^i(W)_i\in\mathbb Z[W].
+\]
+At integers \(w\ge0\), \(H(w)/n!\) is the integer truncated binomial sum, congruent
+to \((2^\tau)^w\bmod 3^t\). For \(1\le j\le n\) write \([W^j]H=3^{bj}h_j\). The monic
+term \(i=j\) gives \(h_j\equiv(n!/j!)u^j\bmod3^b\). Larger \(i\) each carry \(3^b\),
+and smaller \(i\) cannot contribute. In our range \(\log_2(n!)\le38n<b\), so \(v_3(n!/j!)<b\).
+Hence \(v_3(h_j)=v_3(n!)-v_3(j!)\). Write \(\xi_j=a2^x3^{bj}h_j/(3^t n!)\) in lowest
+terms. Its positive denominator \(Q_j\) has exact 3-part \(3^{t-bj+v_3(j!)}\), including
+for \(j=n\), since \(bj<t\). Its whole denominator divides \(n!3^{t-bj}\). In particular
+\begin{equation}\label{eq:kf-den}
+ X^{n-j}\le3^{t-bj}\le Q_j\le n!3^{t-bj}\le X^{n-j+2}.
+\end{equation}
+The last inequality uses \(n!\le X\) and \(t\le b(n+1)\). Multiplication by an arbitrary
+unit numerator can cancel other prime factors. It preserves the 3-part. The constant
+phase has modulus one, so \eqref{eq:kf-fourier} applies to \(S_x\).
+
+\subsection{The Fourier saving and the low conductors}
+Take \(k=4n^2\) and put
+\[
+ g(z)=\max\{0,\min((3z-n)/2,(n-z)/2)\}\quad(0\le z\le n).
+\]
+By \eqref{eq:kf-den}, the two terms in \(\sqrt{Q_j}+U_j/\sqrt{Q_j}\) have exponents
+at most \((n-j+2)/2,\ j-(n-j)/2\), with coefficients 1 and \(k\). Taking also the trivial
+\(U_j\) gives \(B_j\le(k+1)X^{j-g(j)+1}\). The graph of \(g\) is zero through \(n/3\),
+then a triangle peaking at \(n/2\) with height \(n/4\). Its integral is \(n^2/12\).
+Its Lipschitz constant is \(3/2\), so on each \([j-1,j]\) its integral exceeds \(g(j)\)
+by at most \(3/4\). Summing yields
+\[
+ \prod_j B_j\le(k+1)^n X^{D-n^2/12+2n}.
+\]
+With \eqref{eq:kf-fourier} and \eqref{eq:kf-iterate}, the saving divided by \(n^2\),
+relative to \(X^{2k^2}\) before the \(k^2\)-th root, is at least \(1/12-2/n-253/10000-1/10000\). This exceeds
+\(16/400\) at \(n\ge120\) and \(16/280\) at \(n\ge10000\). Therefore
+\begin{equation}\label{eq:kf-saving}
+ \frac{|S_x|}{X^2}\le
+ \begin{cases}
+ 3^{-b/(400n^2)}&120\le n<10000,\\
+ 3^{-b/(280n^2)}&10000\le n<2^{38}.
+ \end{cases}
+\end{equation}
+For the first range \(b\ge2^{69}> (21/5)400\cdot10000^2\). In the second, \(b\ge1176N_*^2,\
+n\le N_*\) gives \(b/(280n^2)\ge21/5\). Consequently \eqref{eq:kf-shift} gives \(|V|/L\le3^{-21/5}+3^{-12}<1/81\):
+\(3^{1/5}>11/10\) follows by fifth powers and \(10/11+3^{-8}<1\).
+
+\paragraph{Low conductors.} All intervals of length at most \(L\), at conductor \(2\le
+t\), have absolute sum at most \(2\cdot3^{t-1}\). Indeed \(v_3(2^{2d}-1)=1+v_3(d)\)
+for positive \(d\), by the cubing calculation above and binomial expansion for the remaining
+exponent prime to 3. Odd exponents do not give 1 modulo 3. Thus 2 generates the \(2\cdot3^{t-1}\)
+units, and their complete additive character sum is zero (subtract the sum over multiples
+of 3 from the full sum, both zero). Discard full periods and bound the remainder by
+its length.
+
+Say that \(c\) holds through \(U\) if every such interval has absolute sum at most \(L3^{1-c}\)
+for \(2\le t\le U\). If \(2c\) holds through \(U\), \(2c+1\le U,\ 2c\le\ell\), then
+\(c\) holds through \(U+\ell+1-2c\). Only \(t>U\) needs proof. Set \(v=t-1-U,\ d=2\cdot3^v,\
+H=3^{2c}\). Then \(Hd\le L\). Extend the interval sequence \(z\) by zero, and write
+\(H\sum z=\sum_m\sum_{h=0}^{H-1}z(m+hd)\). There are at most \(L+(H-1)d\le2L\) outer
+positions. After Cauchy--Schwarz and division by \(H^2\), one gets \(|\sum z|^2\le (2L/H^2)(HL+H(H-1)B)\le2L(L/H+B)\),
+where \(B=L3^{1-2c}\) bounds off-diagonal correlations. Indeed, for a shift difference
+\(1\le u<H\), the overlap is an interval of length \(\le L\). Up to conjugation its
+phase has numerator multiplied by \(2^{ud}-1\), of valuation \(v+1+v_3(u)\). The reduced
+conductor is \(U-v_3(u)\in[2,U]\), with unit numerator. The diagonal correlations are
+bounded by \(L\). Hence the original sum has squared modulus at most \(8L^2/3^{2c}\le(L3^{1-c})^2\).
+
+Start at \(c_0=5\cdot2^{41},\ U_0=\ell+2-c_0\), supplied by the period bound. For \(i=1,\ldots,41\)
+take \(c_i=c_0/2^i,\ U_i=U_{i-1}+\ell+1-2c_i\). By hypothesis \(\ell>3c_0+1\),
+so the side conditions hold throughout. Then \(U_{41}=42\ell+53-3c_0>40\ell\), \(c_{41}=5\).
+This gives \(1/81\) through \(40\ell\). At \(t>40\ell\), \(n=\lfloor(t-1)/b\rfloor\ge120\)
+because \(3b\le\ell\).
+This proves Theorem~\ref{thm:kf-window}.
+
+\subsection{Parameters and the density counts}\label{subsec:kf-count}
+Let \(q\) be the conductor of the row and \(s\) its number of seed steps:
+\[
+\begin{array}{c|r|c}
+ & q & s\\ \hline
+ \text{Row B} &3984360917365285336676777750216164893 & 2^{120}\\
+ \text{Hybrid}&410709819408663962432901207164 & q/2
+\end{array}
+\]
+Put \(T=q+s\), \(b_3=\lfloor(\ell-12)/3\rfloor\), and \(N_*=\lfloor(T-2)/b\rfloor\).
+The last column tests the required value \(1176\).
+\begin{center}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Row & \(K\) & \(\ell\) & \(b\) & \(N_*\) & \(\lfloor b/N_*^2\rfloor\)\\
+\midrule
+B & 90 & \(5\cdot2^{87}\) & \(\ell/4\) & 27470610825 & 256320\\
+B & 88 & \(5\cdot2^{85}\) & \(\ell/4\) & 109882443300 & 4005\\
+B & 87 & \(5\cdot2^{84}\) & \(b_3\) & 164823664951 & 1186\\
+Hybrid & 75 & \(2^{74}\) & \(\ell/4\) & 130456780 & 277476\\
+Hybrid & 73 & \(5\cdot2^{70}\) & \(\ell/4\) & 417461698 & 8467\\
+Hybrid & 72 & \(5\cdot2^{69}\) & \(b_3\) & 626192547 & 2509\\
+\bottomrule
+\end{tabular}
+\end{center}
+All six lines satisfy the hypotheses of Theorem~\ref{thm:kf-window}.
+In particular, the rows at \(90\) and \(75\) also recover the earlier density conclusions unconditionally by supplying
+the window bounds at their original lengths.
+The Lean theorem at \(90\) retains \eqref{eq:korobov} as a hypothesis.
+For the fixed \(q,s\) above one can also test the preceding heights.
+The height condition \((s+1)L\le 2^{2^K-2}\) implies
+\(\ell<2^K/\log_2 3\). Using \(\log_2 3>1584962/10^6\) gives an
+upper bound on \(\ell\), hence on \(b\le b_3\), and a lower bound on \(N_*\).
+Even these relaxed bounds give \(\lfloor b/N_*^2\rfloor\le152\) for
+Row~B at \(86\) and \(\le322\) for the hybrid at \(71\). Thus those heights
+fail the sufficient condition \(b\ge1176N_*^2\) with these step counts.
+The integer and rational comparisons appear in
+{\small\nolinkurl{anc/verify_korfree.py}}.
+
+\begin{proof}[Proof of Theorems~\ref{thm:k87} and~\ref{thm:k72}]
+Take the indicated row at \(K=87\) or \(72\). With \(\delta_m=1/81\) the window
+theorem covers every conductor from \(m+2\) to \(q+m+1\) for \(1\le m\le s-2\).
+Since \(3(s-2)\ge q+2\), the covering product is
+\(3^{-3(s-2)}\le3^{-q-2}<L/(6\cdot3^q)\).
+Also \(6\mid L\) and \(\ell\le q+s-1\).
+Take the class \(y_0\) of Proposition~\ref{prop:mean}, applied on the
+hybrid row as in Section~\ref{sec:hybrid-chain}. Applying
+Theorem~\ref{thm:cover} and Lemma~\ref{lem:seed-path} in that class
+gives an odd seed \(M\) with \([M]_q=y_0\), \(S^{[s]}(M)=1\), and
+\(2^{s(L-2)}\le M<2^{(s+1)L}\). In particular,
+\(Z_0(M)=Z_0(y_0)\ge0.8763439857073\).
+
+Set \(E=2^K\), \(H=2^{E-2}\), \(y=2^{K-7}\). In both rows
+\(\ell=80y,\ E=128y,\ 2(s+1)\le2^{122}\). Since \(3^{80}<2^{127}\)
+and \(y\ge124\),
+\[
+ (s+1)L < 2^{122+127y}\le 2^{128y-2}=H.
+\]
+Also \(s(L-2)\ge4s>66176\), so \(2^{66176}<M<2^H\).
+Since \(M\) reaches the cycle \(\{1,2\}\) and exceeds \(2\), it is
+nonperiodic for \(T\) (the shortcut map). Lemma~\ref{lem:bridge} supplies
+an ordinary path of length \(k\) with \(2^k\le8^sM\).
+Take \((c,d)=(2^{129},184)\) on Row~B and \((2^{121},186)\) on the hybrid.
+In each case \(0.012c\log2>c/125\ge3s+1\). Thus the Row~B count of
+Proposition~\ref{prop:count}, respectively the hybrid count
+\eqref{eq:hybrid-count} using Proposition~\ref{prop:hybrid-mixing}
+and its level-\(26\) Fourier tables, gives at least \(2^{-d}M^{-25/11}N\)
+odd integers below \(N\) within both clocks whenever \(N\ge2^{c+3}M\).
+Now \(H\ge2^{130}\), so \(c+3+H\le4H\) and \(d+3H\le4H\).
+For \(N<2^{4H}\) the required floor is zero. For \(N\ge2^{4H}\) the count
+applies and is at least \(2^{-d-3H}N\ge N/2^{4H}\).
+As \(2^{4H}=2^{2^{2^K}}\), both conclusions follow.
+\end{proof}
+
 \section{Formalization and numerical verification}\label{sec:formalization}
+
+Theorems~\ref{thm:k87} and~\ref{thm:k72} are unconditional manuscript
+proofs. The arithmetic certificate for Section~\ref{sec:korfree} is
+{\small\nolinkurl{anc/verify_korfree.py}}, with captured output
+{\small\nolinkurl{anc/verify_korfree_out.txt}}. The hybrid theorem also uses
+the level-\(26\) GPU Fourier certificate. A Lean port of the analytic
+argument is in progress. The strongest unconditional Lean result remains
+\(K=116\) on Row~B.
 
 Theorem~\ref{thm:rowB116} (the Row~B fixed-binary-time theorem with density
 \(1/2^{2^{2^{116}}}\), including both the Syracuse and ordinary-clock
@@ -3444,11 +3843,14 @@ Lemma~\ref{lem:bridge}, and the general-conductor covering theorem
 {\small\texttt{hit\_of\_windowBound}} (Theorem~\ref{thm:cover} and
 Lemma~\ref{lem:seed-path}). Aside from the stopped-horizon bootstrap profile of
 Section~\ref{sec:hybrid-fourier}, these same Lean-proved components enter the
-hybrid proofs of Theorems~\ref{thm:main} and~\ref{thm:k75}. Not formalized in
-Lean for Theorems~\ref{thm:main} and~\ref{thm:k75} are
+hybrid proofs of Theorems~\ref{thm:k72}, \ref{thm:main}, and~\ref{thm:k75}.
+All three use the following inputs still outside Lean:
 Proposition~\ref{prop:hybrid-mixing}, the level-\(26\) certificate, and the
 instantiation of the fixed-binary-time chain at the hybrid parameters
-(\(\kappa_0 = 45\), the hybrid \(S_0\), and the \(2^{-38}\) all-\(J\) bounds), the elementary seed schedule at \(a = 93\), the Korobov seed at the hybrid conductor, and the general-schedule statements of Sections~\ref{sec:propagation}--\ref{sec:terminal}.
+(\(\kappa_0 = 45\), the hybrid \(S_0\), and the \(2^{-38}\) all-\(J\) bounds), as well as the general-schedule statements of
+Sections~\ref{sec:propagation}--\ref{sec:terminal}. The ingredients still
+outside Lean also include the finite window theorem for \(72\), the
+elementary schedule at \(a=93\) for \(94\), and the Korobov seed for \(75\).
 
 All numerical assertions for the Row~A and Row~B fixed-binary-time schedules
 are certified by the Python verification script {\small\nolinkurl{anc/verify.py}}
@@ -3491,13 +3893,12 @@ separately by {\small\nolinkurl{anc/verify_k90.py}}, with captured output
 the tower quantities \(H\), \(L\), and \(2^{2^E}\) only through comparisons of
 their exponents.
 
-The numerical assertions for the hybrid descent (Theorems~\ref{thm:main}
-and~\ref{thm:k75}, Sections~\ref{sec:hybrid-fourier} and~\ref{sec:hybrid-chain},
-and Table~\ref{tab:hybrid-summary}) are certified by the scripts under
-{\small\nolinkurl{anc/hybrid/}}, together with the shared modules
-{\small\nolinkurl{anc/levers/map/chain.py}} and
-{\small\nolinkurl{anc/levers/map/seeds.py}} and the CUDA template
-{\small\nolinkurl{anc/levers/exact-fourier/fourier2.cu}}:
+Theorems~\ref{thm:k72}, \ref{thm:main}, and~\ref{thm:k75} share the hybrid
+descent of Sections~\ref{sec:hybrid-fourier} and~\ref{sec:hybrid-chain}.
+The certificates for Table~\ref{tab:hybrid-summary} use the following scripts
+in {\small\nolinkurl{anc/hybrid/}}, the shared modules
+{\small\nolinkurl{anc/levers/map/chain.py}} and {\small\nolinkurl{anc/levers/map/seeds.py}},
+and the CUDA template {\small\nolinkurl{anc/levers/exact-fourier/fourier2.cu}}.
 \begin{itemize}
  \item {\small\nolinkurl{anc/hybrid/verify.py}} (invoking
  {\small\nolinkurl{anc/hybrid/rational_budget.py}}, captured output
@@ -3676,7 +4077,7 @@ Quantity & Extremum & Row~A & Row~B & Bound used \\
 \setlength{\tabcolsep}{4.5pt}
 \begin{tabular}{@{}ll@{}}
 \toprule
-Quantity & Hybrid schedule (Theorems~\ref{thm:main} and~\ref{thm:k75}) \\
+Quantity & Hybrid schedule (Theorems~\ref{thm:k72}, \ref{thm:main}, and~\ref{thm:k75}) \\
 \midrule
 Conductor \(q\) / \(\log_2 q\) & \texttt{\scriptsize 410709819408663962432901207164} (\(\approx 98.374034\)) \\
 Level-\(26\) base max normalized ratio & \(\le 0.9975303\) (level~\(11\), \(d \in [1743609570535, 1859850208571]\)) \\
@@ -3690,10 +4091,11 @@ All-\(J\) (\(B_2\)): \((\log_2(s_w/t)-\log_2\off(v))/B_{J+1}\) & \(> 0.263\) \\
 Clock coefficients \(C_{\mathrm{s}},\ C_{\mathrm{c}}\) & \(< 3.47606,\quad < 10.429\) \\
 Count prefactor \(\#\Src_{J,X}(t)/(t^{-25/11}Y)\) & \(> 2^{-186}\) (at \(c = 2^{121}\)) \\
 Elementary seed (Theorem~\ref{thm:main}) & \(a = 93\), \(i \in [43, 86]\) (witness \(i = 64\)), \(K = 94\) \\
-Korobov seed (Theorem~\ref{thm:k75}) & \(r = q/2\), \(\ell = 2^{74}\), \(K = 75\) (obstructed at \(K \le 74\)) \\
+Finite window (Theorem~\ref{thm:k72}) & \(r=q/2\), \(\ell=5\cdot2^{69}\), \(K=72\) \\
+Korobov seed (Theorem~\ref{thm:k75}) & \(r = q/2\), \(\ell = 2^{74}\), \(K = 75\) (Korobov criterion fails at \(K\le74\)) \\
 \bottomrule
 \end{tabular}
-\caption{Summary of certified hybrid parameters, budgets, all-\(J\) bounds, and level-\(26\) base certificate (Sections~\ref{sec:hybrid-fourier} and~\ref{sec:hybrid-chain}; {\small\nolinkurl{anc/hybrid/verify.py}}, {\small\nolinkurl{anc/hybrid/rational_budget.py}}, {\small\nolinkurl{anc/hybrid/verify_korobov.py}}, and {\small\nolinkurl{anc/hybrid/base_certificate.py}}).}
+\caption{Summary of certified hybrid parameters, budgets, all-\(J\) bounds, and level-\(26\) base certificate (Sections~\ref{sec:hybrid-fourier} and~\ref{sec:hybrid-chain}; {\small\nolinkurl{anc/hybrid/verify.py}}, {\small\nolinkurl{anc/hybrid/rational_budget.py}}, {\small\nolinkurl{anc/hybrid/verify_korobov.py}}, {\small\nolinkurl{anc/hybrid/base_certificate.py}}, and {\small\nolinkurl{anc/verify_korfree.py}}).}
 \label{tab:hybrid-summary}
 \end{table}
 
@@ -3908,9 +4310,22 @@ GitHub manuscript (\nolinkurl{research/lau-density-constants.md}, commit \texttt
 Iteration of the number-theoretic function \(f(2n) = n\), \(f(2n+1) = 3n+2\).
 \emph{Adv. Math.} \textbf{25} (1977), 42--45.
 
+\bibitem{ford} K.~Ford.
+\href{https://doi.org/10.1112/S0024611502013655}{Vinogradov's integral and bounds for the Riemann zeta function}.
+\emph{Proc. London Math. Soc.} (3) \textbf{85} (2002), 565--633.
+\href{https://www.ford126.web.illinois.edu/wwwpapers/zetabd.pdf}{Corrected version}.
+
 \bibitem{hoeffding} W.~Hoeffding.
 \href{https://doi.org/10.1080/01621459.1963.10500830}{Probability inequalities for sums of bounded random variables}.
 \emph{J. Amer. Statist. Assoc.} \textbf{58} (1963), no.~301, 13--30.
+
+\bibitem{karatsuba} A.~A.~Karatsuba.
+\href{https://www.mathnet.ru/eng/im2358}{The mean value of the modulus of a trigonometric sum}.
+\emph{Math. USSR-Izv.} \textbf{7} (1973), 1199--1223.
+
+\bibitem{kms} B.~Kerr, L.~M\'erai and I.~E.~Shparlinski.
+\href{https://doi.org/10.4171/RMI/1316}{On digits of Mersenne numbers}.
+\emph{Rev. Mat. Iberoam.} \textbf{38} (2022), 1901--1925.
 
 \bibitem{korec} I.~Korec.
 A density estimate for the \(3x + 1\) problem.
@@ -3937,6 +4352,10 @@ American Mathematical Society, Providence, RI, 2010.
 \href{\LauURL}{\emph{Explicit positive lower density for the Collatz conjecture}}.
 Preprint, Hexagon preprint server, \texttt{hexagon:2610.00249v2}, October 2026.
 
+\bibitem{linnik} Yu.~V.~Linnik.
+\href{https://www.mathnet.ru/eng/sm6141}{On Weyl's sums}.
+\emph{Mat. Sb.} \textbf{12(54)} (1943), 28--39.
+
 \bibitem{mazur-pred} L.~Mazur.
 \href{https://proofatlas.ai/papers/positive-lower-density-collatz-predecessors/paper-v1.pdf}{\emph{Positive lower density of Collatz predecessors}}.
 Manuscript, version~1.0, September~6, 2026.
@@ -3944,6 +4363,10 @@ Manuscript, version~1.0, September~6, 2026.
 \bibitem{mazur} L.~Mazur.
 \href{https://proofatlas.ai/papers/positive-density-log-time-collatz/Mazur_Explicit_Positive_Density_Collatz_Convergence_in_Logarithmic_Time_v2.pdf}{\emph{Explicit positive-density Collatz convergence in logarithmic time}}.
 Manuscript, version~2.1, September~6, 2026.
+
+\bibitem{montvaughan} H.~L.~Montgomery and R.~C.~Vaughan.
+\href{https://personal.science.psu.edu/rcv4/571s25/Vol3.pdf}{\emph{Multiplicative Number Theory III}}.
+Manuscript, \S24.1.
 
 \bibitem{shaik} I.~A.~Shaik.
 \href{https://doi.org/10.5281/zenodo.22871622}{\emph{Positive density of Collatz convergence at every rate above \(3/\log(4/3)\)}}.
@@ -3956,5 +4379,12 @@ Preprint, version~1.0.0, September~21, 2026 (also \texttt{hexagon:2610.00523v1},
 \bibitem{terras} R.~Terras.
 \href{https://doi.org/10.4064/aa-30-3-241-252}{A stopping time problem on the positive integers}.
 \emph{Acta Arith.} \textbf{30} (1976), no.~3, 241--252.
+\bibitem{vinogradov} I.~M.~Vinogradov.
+\href{https://books.google.com/books?id=ER0nAAAAMAAJ}{\emph{The Method of Trigonometrical Sums in the Theory of Numbers}}.
+Interscience, 1954.
+
+\bibitem{vinlecture} \emph{Number Theory}, Lecture~10.
+\href{https://mathanalysis.pages.dev/NT/L10}{Vinogradov's system of Diophantine equations}.
+
 \end{thebibliography}
 \end{document}

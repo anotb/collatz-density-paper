@@ -1,0 +1,171 @@
+[run_capped] cap 4GB per process
+PASS log2(3) > 1.584962 (via 3^1e6 bitlength)
+PASS log2(3) < 1.584963
+PASS height: 3^80 < 2^127
+height comparison: 147808829414345923316083210206383297601 < 170141183460469231731687303715884105728
+PASS hybrid q even
+
+== table ==
+B90: b=193428131138340667952988160 N=27470610825 b//N^2=256320
+PASS B90 b>=2^69
+PASS B90 N<2^38
+PASS B90 3b+12<=ell<T
+PASS B90 ell>3c0+1 and 2c0<=ell+1
+PASS B90 published degree and quotient
+PASS B90 cutoff and clock (using log(2)>2/3)
+PASS B90 both endpoint budgets
+PASS B90 covering length and lower seed height
+PASS B90 b>=1176 N^2  (needed for n>=10000 branch)
+PASS B90 n_min=floor(40ell/b)>=120
+PASS B90 U41 = 42ell+53-3c0 > 40 ell, c41=5
+PASS B90 q+2<=3(s-2)
+PASS B90 ell<=q+s-1, 16544<s<=2^320
+PASS B90 ell=5*2^(K-3)=80y or below (orig H75)
+PASS B90 2(s+1)<=2^122 & 122+127y<=128y-2
+PASS B90 b > 100 n log2(6n)
+PASS B90 log2(n!) < 38n < b
+PASS B90 prefactor log2 <= n^2 log2X/10000 at k=4n^2
+B88: b=48357032784585166988247040 N=109882443300 b//N^2=4005
+PASS B88 b>=2^69
+PASS B88 N<2^38
+PASS B88 3b+12<=ell<T
+PASS B88 ell>3c0+1 and 2c0<=ell+1
+PASS B88 published degree and quotient
+PASS B88 cutoff and clock (using log(2)>2/3)
+PASS B88 both endpoint budgets
+PASS B88 covering length and lower seed height
+PASS B88 b>=1176 N^2  (needed for n>=10000 branch)
+PASS B88 n_min=floor(40ell/b)>=120
+PASS B88 U41 = 42ell+53-3c0 > 40 ell, c41=5
+PASS B88 q+2<=3(s-2)
+PASS B88 ell<=q+s-1, 16544<s<=2^320
+PASS B88 ell=5*2^(K-3)=80y or below (orig H75)
+PASS B88 2(s+1)<=2^122 & 122+127y<=128y-2
+PASS B88 b > 100 n log2(6n)
+PASS B88 log2(n!) < 38n < b
+PASS B88 prefactor log2 <= n^2 log2X/10000 at k=4n^2
+B87: b=32238021856390111325498022 N=164823664951 b//N^2=1186
+PASS B87 b>=2^69
+PASS B87 N<2^38
+PASS B87 3b+12<=ell<T
+PASS B87 ell>3c0+1 and 2c0<=ell+1
+PASS B87 published degree and quotient
+PASS B87 cutoff and clock (using log(2)>2/3)
+PASS B87 both endpoint budgets
+PASS B87 covering length and lower seed height
+PASS B87 b>=1176 N^2  (needed for n>=10000 branch)
+PASS B87 n_min=floor(40ell/b)>=120
+PASS B87 U41 = 42ell+53-3c0 > 40 ell, c41=5
+PASS B87 q+2<=3(s-2)
+PASS B87 ell<=q+s-1, 16544<s<=2^320
+PASS B87 ell=5*2^(K-3)=80y or below (orig H75)
+PASS B87 2(s+1)<=2^122 & 122+127y<=128y-2
+PASS B87 b > 100 n log2(6n)
+PASS B87 log2(n!) < 38n < b
+PASS B87 prefactor log2 <= n^2 log2X/10000 at k=4n^2
+H75: b=4722366482869645213696 N=130456780 b//N^2=277476
+PASS H75 b>=2^69
+PASS H75 N<2^38
+PASS H75 3b+12<=ell<T
+PASS H75 ell>3c0+1 and 2c0<=ell+1
+PASS H75 published degree and quotient
+PASS H75 cutoff and clock (using log(2)>2/3)
+PASS H75 both endpoint budgets
+PASS H75 covering length and lower seed height
+PASS H75 b>=1176 N^2  (needed for n>=10000 branch)
+PASS H75 n_min=floor(40ell/b)>=120
+PASS H75 U41 = 42ell+53-3c0 > 40 ell, c41=5
+PASS H75 q+2<=3(s-2)
+PASS H75 ell<=q+s-1, 16544<s<=2^320
+PASS H75 ell=5*2^(K-3)=80y or below (orig H75)
+PASS H75 2(s+1)<=2^122 & 122+127y<=128y-2
+PASS H75 b > 100 n log2(6n)
+PASS H75 log2(n!) < 38n < b
+PASS H75 prefactor log2 <= n^2 log2X/10000 at k=4n^2
+H73: b=1475739525896764129280 N=417461698 b//N^2=8467
+PASS H73 b>=2^69
+PASS H73 N<2^38
+PASS H73 3b+12<=ell<T
+PASS H73 ell>3c0+1 and 2c0<=ell+1
+PASS H73 published degree and quotient
+PASS H73 cutoff and clock (using log(2)>2/3)
+PASS H73 both endpoint budgets
+PASS H73 covering length and lower seed height
+PASS H73 b>=1176 N^2  (needed for n>=10000 branch)
+PASS H73 n_min=floor(40ell/b)>=120
+PASS H73 U41 = 42ell+53-3c0 > 40 ell, c41=5
+PASS H73 q+2<=3(s-2)
+PASS H73 ell<=q+s-1, 16544<s<=2^320
+PASS H73 ell=5*2^(K-3)=80y or below (orig H75)
+PASS H73 2(s+1)<=2^122 & 122+127y<=128y-2
+PASS H73 b > 100 n log2(6n)
+PASS H73 log2(n!) < 38n < b
+PASS H73 prefactor log2 <= n^2 log2X/10000 at k=4n^2
+H72: b=983826350597842752849 N=626192547 b//N^2=2509
+PASS H72 b>=2^69
+PASS H72 N<2^38
+PASS H72 3b+12<=ell<T
+PASS H72 ell>3c0+1 and 2c0<=ell+1
+PASS H72 published degree and quotient
+PASS H72 cutoff and clock (using log(2)>2/3)
+PASS H72 both endpoint budgets
+PASS H72 covering length and lower seed height
+PASS H72 b>=1176 N^2  (needed for n>=10000 branch)
+PASS H72 n_min=floor(40ell/b)>=120
+PASS H72 U41 = 42ell+53-3c0 > 40 ell, c41=5
+PASS H72 q+2<=3(s-2)
+PASS H72 ell<=q+s-1, 16544<s<=2^320
+PASS H72 ell=5*2^(K-3)=80y or below (orig H75)
+PASS H72 2(s+1)<=2^122 & 122+127y<=128y-2
+PASS H72 b > 100 n log2(6n)
+PASS H72 log2(n!) < 38n < b
+PASS H72 prefactor log2 <= n^2 log2X/10000 at k=4n^2
+
+== constants ==
+PASS e^3 > 20 (Taylor deg 9)
+PASS 480/119 < 9/2
+PASS e < 2.7183 (degree 9 plus geometric tail)
+PASS uniform prefactor: b/n >= 2^31 dominates 120*42 + 80/n^2
+PASS e^(9/2) < 100 (via e<2.7183, e^9<10^4)
+PASS 121/240/20 < 0.0253
+PASS saving at n=120 > 16/400
+PASS saving at n=10000 > 16/280
+PASS 2^69 > (21/5)*400*10000^2
+PASS 1176 = 280*21/5
+PASS 3^(1/5) > 11/10
+PASS 10/11 + 3^-8 < 1
+PASS endpoint coefficient <= 1
+PASS (2) consts n=120 h=14520: nonsing<=(16n)^3h, sing<=(16n)^3h, sum<=(16n)^5h
+PASS (2) consts n=120 h=57600: nonsing<=(16n)^3h, sing<=(16n)^3h, sum<=(16n)^5h
+PASS (2) consts n=121 h=14762: nonsing<=(16n)^3h, sing<=(16n)^3h, sum<=(16n)^5h
+PASS (2) consts n=121 h=58564: nonsing<=(16n)^3h, sing<=(16n)^3h, sum<=(16n)^5h
+PASS (2) consts n=200 h=40200: nonsing<=(16n)^3h, sing<=(16n)^3h, sum<=(16n)^5h
+PASS (2) consts n=200 h=160000: nonsing<=(16n)^3h, sing<=(16n)^3h, sum<=(16n)^5h
+PASS singular exponent: n^2+n >= (n^2+3n-2)/2 for n>=1
+PASS E_h + rho*a = 2h - D + D rho^r and a in [0,2(h-n)] (n<60, 1<=r<=3n)
+PASS sum_j g(j) >= n^2/12 - 3n/4 (3<=n<400)
+PASS B_j exponent bound <= j-g(j)+1
+
+== failure of K-1 for the fixed step counts and the b>=1176N^2 criterion ==
+PASS B86 failure quotient
+PASS B K=86: even ell_max fails b>=1176N^2 (b//N^2=152)
+PASS H71 failure quotient
+PASS H K=71: even ell_max fails b>=1176N^2 (b//N^2=322)
+
+== hybrid K=72 end tests ==
+PASS H72: E-2 >= 122, c+3 <= 3*2^122, 186 <= 2^122 (so c+3+H<=4H, 186+3H<=4H)
+PASS B87 Lean route: 5+2^352+H<=4H and 212+3H<=4H need H>=2^353: 2^87-2 >= 354
+PASS B87 paper route: c=2^129 needs H>=2^130: true
+
+== brute-force sanity ==
+PASS lifting p=3 n=2: max count 6 <= n! p^(n(n-1)/2) = 6
+PASS lifting p=5 n=2: max count 10 <= n! p^(n(n-1)/2) = 10
+PASS lifting p=7 n=2: max count 14 <= n! p^(n(n-1)/2) = 14
+PASS lifting p=5 n=3: max count 750 <= n! p^(n(n-1)/2) = 750
+PASS inequality (1) on 40 random tiny instances
+PASS one-axis operator norm <= min(U, sqrt Q + U/sqrt Q)
+PASS denominator valuation and (5) at small b (1305 cases)
+PASS ord_{3^t}2 = 2*3^(t-1), full-period sum 0 (t<8)
+PASS shift-average inequality (4) on toys
+
+151 checks: ALL PASS
