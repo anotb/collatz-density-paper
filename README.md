@@ -2,9 +2,23 @@
 
 For every integer N ≥ 1, at least ⌊N / 2^2^2^72⌋ odd positive integers n < N reach 1 within ⌊10.46 log n⌋ Collatz steps (and within ⌊3.4881 log n⌋ Syracuse steps).
 
-This improves the exponent 163 in Kenny Lau's explicit positive-density theorem, which Axiom Math formalized in Lean. The best bound formally verified in Lean 4 is 1/2^2^2^87. All bounds here are unconditional.
+Kenny Lau proved the original explicit bound with exponent 163. Axiom Math formalized it in Lean. The exponent 72 uses a paper proof and a finite computation.
 
-This repository collects everything: the paper, the scripts that check its numbers, and the Lean 4 packages, which are included as submodules pinned to their registered commits. For a plain-language account of how the exponent came down, see [the Collatz note in Discovery Notes](https://github.com/anotb/discovery-notes/blob/main/mathematics-and-sat/collatz-density.md).
+## A local bound in Lean
+
+The [new proof](https://github.com/anotb/collatz-density-local/tree/14ccd3c647765f466add8bc22948a60ce4a3c3f9) puts the starts in a specific interval. For every natural number $N$, at least
+
+$\left\lfloor N/2^{2^e}\right\rfloor,\qquad e=139\cdot10^{24},$
+
+odd integers $N/5<n<N$ reach 1 within both $\lfloor10.42818\ln n\rfloor$ ordinary steps and $\lfloor3.47606\ln n\rfloor$ Syracuse steps. The earlier Lean count allowed any start below $N$ and used $e=2^{87}$. The new exponent lies strictly between $2^{86}$ and $2^{87}$. The proof uses no GPU data.
+
+[Theorem](https://github.com/anotb/collatz-density-local/blob/14ccd3c647765f466add8bc22948a60ce4a3c3f9/Solution.lean) · [Lean source and build instructions](https://github.com/anotb/collatz-density-local/tree/14ccd3c647765f466add8bc22948a60ce4a3c3f9) · [Palomar preflight](https://github.com/anotb/collatz-density-local/actions/runs/48874903275)
+
+A [separate Lean module](https://github.com/anotb/collatz-density-local/blob/14ccd3c647765f466add8bc22948a60ce4a3c3f9/Level/Advance/Gpu.lean) checks all 137 intervals in the final level-26 calculation. The GPU sweep and the convolution estimates that supply its inputs remain external.
+
+## The first paper
+
+For a plain-language account of how the exponent came down, see [the Collatz note in Discovery Notes](https://github.com/anotb/discovery-notes/blob/main/mathematics-and-sat/collatz-density.md).
 
 ![Explicit Collatz density bounds: 163 (Lau), 156, 116 and 87 in Lean 4, 72 by paper proof and GPU certificate](figures/bounds.png)
 
@@ -41,7 +55,8 @@ anc/                            scripts that certify every numerical claim, with
   verify.py, verify_k90.py      fixed-binary-time rows (K = 116; optional conditional K = 90)
   hybrid/                       hybrid chain, seed and base certificate (K = 94 and 72)
   levers/                       CUDA source for the exact Fourier tables
-lean/                           Lean 4 packages (git submodules, pinned to registered commits)
+lean/                           Lean 4 packages (git submodules pinned to exact commits)
+  collatz-density-local/        local count with e = 139 × 10^24
   collatz-density-87/           1/2^2^2^87
   collatz-density-116/          1/2^2^2^116
   collatz-density-156/          1/2^2^2^156
