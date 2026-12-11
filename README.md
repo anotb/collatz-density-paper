@@ -2,21 +2,7 @@
 
 For every integer N ≥ 1, at least ⌊N / 2^2^2^72⌋ odd positive integers n < N reach 1 within ⌊10.46 log n⌋ Collatz steps (and within ⌊3.4881 log n⌋ Syracuse steps).
 
-Kenny Lau proved the original explicit bound with exponent 163. Axiom Math formalized it in Lean. The exponent 72 uses a paper proof and a finite computation.
-
-## A local bound in Lean
-
-The [new proof](https://github.com/anotb/collatz-density-local/tree/14ccd3c647765f466add8bc22948a60ce4a3c3f9) puts the starts in a specific interval. For every natural number $N$, at least
-
-$\left\lfloor N/2^{2^e}\right\rfloor,\qquad e=139\cdot10^{24},$
-
-odd integers $N/5<n<N$ reach 1 within both $\lfloor10.42818\ln n\rfloor$ ordinary steps and $\lfloor3.47606\ln n\rfloor$ Syracuse steps. The earlier Lean count allowed any start below $N$ and used $e=2^{87}$. The new exponent lies strictly between $2^{86}$ and $2^{87}$. The proof uses no GPU data.
-
-[Theorem](https://github.com/anotb/collatz-density-local/blob/14ccd3c647765f466add8bc22948a60ce4a3c3f9/Solution.lean) · [Lean source and build instructions](https://github.com/anotb/collatz-density-local/tree/14ccd3c647765f466add8bc22948a60ce4a3c3f9) · [Palomar preflight](https://github.com/anotb/collatz-density-local/actions/runs/48874903275)
-
-A [separate Lean module](https://github.com/anotb/collatz-density-local/blob/14ccd3c647765f466add8bc22948a60ce4a3c3f9/Level/Advance/Gpu.lean) checks all 137 intervals in the final level-26 calculation. The GPU sweep and the convolution estimates that supply its inputs remain external.
-
-## The first paper
+This improves the exponent 163 in Kenny Lau’s theorem, formalized by Axiom Math. The bound at 72 uses a GPU certificate. The strongest Lean proof gives $K=\log_2(139\cdot10^{24})\approx86.8452$ and counts starts in the smaller interval $N/5<n<N$. The next revision of the paper will include this result.
 
 For a plain-language account of how the exponent came down, see [the Collatz note in Discovery Notes](https://github.com/anotb/discovery-notes/blob/main/mathematics-and-sat/collatz-density.md).
 
@@ -34,6 +20,7 @@ For a plain-language account of how the exponent came down, see [the Collatz not
 | **116** | the chain run on binary words in blocks of fixed length (fixed binary time), which lowers the conductor to q ≈ 2^121.58 | Lean 4, [collatz-density-116](https://github.com/anotb/collatz-density-116/tree/501d4ec4adde02e97df3195695ce84460321a9c8) · [Palomar](https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-11-000043&version=1) |
 | 94 | the hybrid profile: Lau's triangle geometry, reward collection stopped thirteen pair steps early, and the base case of the Fourier induction closed by exact computation through level 26; q ≈ 2^98.37 | paper proof + [GPU certificate](https://github.com/anotb/collatz-hybrid-certificate) |
 | **87** | explicit window estimates from the classical Vinogradov mean-value method, on the fixed-binary-time chain | Lean 4, [collatz-density-87](https://github.com/anotb/collatz-density-87/tree/b4f13fb5773eef57d9d4f98de1f6d2850a8ec2ce) · [verified build](https://github.com/anotb/collatz-density-87/actions/runs/48803514182) (Palomar review in progress) |
+| **≈86.8452** | $2^K=139\cdot10^{24}$. Odd starts in $(N/5,N)$ reach 1 within $\lfloor10.42818\ln n\rfloor$ ordinary and $\lfloor3.47606\ln n\rfloor$ Syracuse steps | Lean 4, [collatz-density-local](https://github.com/anotb/collatz-density-local/tree/14ccd3c647765f466add8bc22948a60ce4a3c3f9) |
 | **72** | the same Vinogradov windows on the hybrid profile | paper proof + [GPU certificate](https://github.com/anotb/collatz-hybrid-certificate) |
 
 The 116 and 156 packages also prove 90 and 118 under Korobov's 1972 exponential-sum estimate, stated as an explicit hypothesis. The unconditional bounds above don't use it.
