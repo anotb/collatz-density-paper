@@ -4,7 +4,7 @@ For every integer N ≥ 1, at least ⌊N / 2^2^2^72⌋ odd positive integers n <
 
 This improves the exponent 163 in Kenny Lau's explicit positive-density theorem, which Axiom Math formalized in Lean. The best bound formally verified in Lean 4 is 1/2^2^2^87. All bounds here are unconditional.
 
-This repository collects everything: the paper, the scripts that check its numbers, and the Lean 4 packages, which are included as submodules pinned to their registered commits.
+This repository collects everything: the paper, the scripts that check its numbers, and the Lean 4 packages, which are included as submodules pinned to their registered commits. For a plain-language account of how the exponent came down, see [the Collatz note in Discovery Notes](https://github.com/anotb/discovery-notes/blob/main/mathematics-and-sat/collatz-density.md).
 
 ![Explicit Collatz density bounds: 163 (Lau), 156, 116 and 87 in Lean 4, 72 by paper proof and GPU certificate](figures/bounds.png)
 
