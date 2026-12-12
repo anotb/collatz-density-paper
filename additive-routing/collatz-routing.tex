@@ -5,7 +5,7 @@
 \definecolor{inkblue}{RGB}{24,67,96}
 \usepackage[colorlinks=true,linkcolor=inkblue,citecolor=inkblue,urlcolor=inkblue,
  pdfauthor={Rahil Banthia},
- pdftitle={Additive routing in the Collatz inverse tree},
+ pdftitle={Binary cancellation in the Collatz inverse tree},
  pdfsubject={An explicit local density bound for trajectories reaching 1}]{hyperref}
 \newtheorem{theorem}{Theorem}
 \newtheorem{lemma}[theorem]{Lemma}
@@ -14,10 +14,14 @@
 \theoremstyle{remark}
 \newtheorem*{remark}{Remark}
 \newcommand{\Z}{\mathbb Z}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prob}{\mathbb P}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\ee}{\mathrm e}
 \newcommand{\ord}{\nu_2}
 \newcommand{\la}{\log(4/3)}
 \newcommand{\pkg}{\texttt{collatz-density-local}}
-\newcommand{\leanlink}[2]{\href{https://github.com/anotb/collatz-density-local/blob/5923aba8dfe748ceb39659bfe8f174524b462c99/#1}{\texttt{#2}}}
+\newcommand{\leanlink}[2]{\href{https://github.com/anotb/collatz-density-local/blob/c0aeca6505e1321f2a0dcb755c075cf90b7c8e88/#1}{\texttt{#2}}}
 \setlength{\emergencystretch}{1.3em}
 \setlength{\parindent}{1.15em}
 \setlength{\abovedisplayskip}{8pt plus 2pt minus 3pt}
@@ -25,34 +29,28 @@
 \raggedbottom
 \begin{document}
 \begin{center}
-{\LARGE\bfseries Additive routing in the Collatz inverse tree\par}
+{\LARGE\bfseries Binary cancellation in the Collatz inverse tree\par}
 \vspace{9pt}
 {\large Rahil Banthia\par}
 \vspace{4pt}
-11 December 2026, revised
+12 December 2026
 \end{center}
 \begin{abstract}
 For every positive integer \(N\), at least
-\(\lfloor N/2^{2^{253}}\rfloor\) odd integers \(n\) between \(N/5\)
-and \(N\) reach \(1\) within \(10.42818\log n\) ordinary Collatz
-steps and \(3.47606\log n\) Syracuse steps. The density theorem is
-formalized in Lean~4. The proof bounds the height of a predecessor
-in a prescribed class modulo \(3^q\). We group inverse steps into
-blocks of fixed total valuation and assign an exponential weight
-to each binary representation of a displacement. A two-point
-inequality gives a lower bound for the mean weight. Comparing it
-with an upper bound from the Pl\"unnecke--Petridis inequality shows
-that \(q\) blocks suffice at every precision \(q\ge 2^{121}\).
+\(\lfloor N/2^{2^{128}}\rfloor\) odd integers \(n\) in \((N/5,N)\)
+reach \(1\) within \(10.42818\log n\) ordinary Collatz steps and
+\(3.47606\log n\) Syracuse steps. We prove an explicit bound
+\(2^{84}s^{-3}\) for the primitive Fourier coefficients of the
+Syracuse random variable modulo \(3^s\). The proof reads a number
+of fair bits determined by the frequency, then groups the next
+few bits by their number of ones. This reduces the ternary
+precision needed for the count. At that precision we construct
+a predecessor of \(1\) in a prescribed residue class by adding
+sets of translations from blocks of twenty inverse steps.
+The density theorem is formalized in Lean~4.
 \end{abstract}
 
 \section{The bound}
-
-How large must an odd integer be if it is to reach \(1\) under the
-Collatz map and have a prescribed remainder modulo \(3^q\)? In a
-positive-density argument, the size of a single such integer can
-determine the lower bound for the whole count. We call this
-integer a \emph{seed}. We give a construction for which the logarithm
-of the seed height is at most quadratic in \(q\).
 
 Write \(C(n)=n/2\) for even \(n\) and \(C(n)=3n+1\) for odd \(n\).
 For positive odd \(n\), put
@@ -65,7 +63,7 @@ are natural.
 \begin{theorem}\label{thm:count}
 For every positive integer \(N\), at least
 \[
-                    \left\lfloor\frac{N}{2^{2^{253}}}\right\rfloor
+                    \left\lfloor\frac{N}{2^{2^{128}}}\right\rfloor
 \]
 odd integers \(n\) with \(N/5<n<N\) satisfy \(C^a(n)=S^b(n)=1\)
 for some nonnegative integers
@@ -77,7 +75,7 @@ for some nonnegative integers
 
 The count is relative to \(N\), even though we omit the first fifth
 of \((0,N)\). Both time limits apply to the same starting values.
-The floor is zero below \(2^{2^{253}}\).
+The floor is zero below \(2^{2^{128}}\).
 
 \paragraph{Comparison.}
 Mazur~\cite{mazur} proved positive lower density with a time limit
@@ -86,39 +84,546 @@ at every fixed rate above \(3/\log(4/3)\). Lau~\cite{lau} made the
 density bound explicit in the form \(1/2^{2^{2^K}}\) with \(K=163\),
 formalized by Axiom Math~\cite{axiom}. The fixed binary time argument
 of~\cite{base} gave \(K=87\) in Lean and a separate hybrid calculation
-gave \(K=72\). The constants in the two time limits of
-Theorem~\ref{thm:count} come from the Row~B estimates
-in~\cite[Proposition~5.1, (T3)]{base}.
+gave \(K=72\). The time limits are the Row~B
+constants of~\cite[Proposition~5.1, (T3)]{base}. With the new
+parameters they follow from~\eqref{eq:time} and the calculation
+in the proof of Theorem~\ref{thm:count}.
 
 Write the denominator as \(2^{2^e}\). The
 \href{https://github.com/anotb/collatz-density/blob/3b571f66439592ad18f09e9ebcc9cbd110e895d0/additive-routing/collatz-routing.pdf}{first version of this paper}
-gave \(e=2560\), hence \(K=12\). Here \(e=253\), so
-\(2^7<e<2^8\) and the corresponding integer bound is \(K=8\).
-The count changes only through the size of the seed.
+gave \(e=2560\), hence \(K=12\). Its
+\href{https://github.com/anotb/collatz-density/blob/3276c69d850f04a51cc45c2358177ca4b6120a3b/additive-routing/collatz-routing.pdf}{second version}
+put an exponential weight on the cost of representing a binary
+displacement. This reduced \(e\) to \(253\), hence \(K=8\).
+Here \(e=128=2^7\), hence \(K=7\).
 
-\paragraph{Routing.}
+\paragraph{Where the precision enters.}
+The counting argument chooses a residue modulo \(3^q\) and requires
+one odd integer \(t\) in that class that reaches \(1\). We call \(t\)
+a seed. A bound for \(\log_2 t\) enters directly into the exponent
+of the density loss. The previous construction made this height
+bound quadratic in \(q\) and used \(q>2^{121}\). We reduce
+the precision to
+\[
+             q_0=9\cdot2^{54}+3\cdot2^{29}=162129588195950592 .
+\]
+The inverse construction uses one further digit, at precision
+\(q_0+1\). A Fourier bound gives control of
+the average change in a probability density when more ternary
+digits are specified. A count at fixed binary times converts that
+control into a choice of the seed class. We prove the estimates
+before constructing the seed.
+
+The random variable in our Fourier estimate is the one studied by
+Tao~\cite{tao}. His decay theorem gives arbitrarily high polynomial
+orders. For subsequent quantitative work on the asymptotic rate,
+see~\cite{asymptotic}. We need a usable constant at a specific order.
+For a related use of the orbits of powers of three modulo powers
+of two see \texttt{fourier\_wren}~\cite[\S4]{orbit}.
+
+\section{A Fourier bound from binary cuts}\label{sec:fourier}
+
+Let \(a_1,a_2,\ldots\) be independent with
+\(\Prob(a_i=k)=2^{-k}\) for \(k\ge1\). Write \(A_i=a_1+\cdots+a_i\).
+On \(G_s=\Z/3^s\Z\) consider the law \(\mu_s\) of
+\[
+             Y_s=\sum_{i=1}^s3^{i-1}2^{-A_i}.
+\]
+In a finite group the powers of two are inverted modulo its odd
+order. We write \(\ee(x)=\exp(2\pi i x)\) and
+\(F_s(x)=\E\,\ee(-xY_s/3^s)\). For \(j<s\), projection gives
+\(F_s(3^jx)=F_{s-j}(x)\).
+
+\begin{theorem}\label{thm:fourier}
+If \(s\ge1\) and \(3\nmid x\), then
+\[
+                       |F_s(x)|\le 2^{84}/s^3 .
+\]
+\end{theorem}
+
+\paragraph{The cut.}
+Read \(A_i\) as the position of the \(i\)-th one in a stream of fair
+bits, starting at position \(1\). For a word \(w\) of length \(h\)
+with \(j=j(w)\) ones at \(t_1<\cdots<t_j\), put
+\[
+         N(w)=\sum_{i=1}^j 3^{i-1}2^{h-t_i}.
+\]
+Conditioning on \(w\) gives
+\begin{equation}\label{eq:cut}
+ F_s(x)=2^{-h}\sum_{|w|=h}
+ \ee\left(\frac{-x\,2^{-h}N(w)}{3^s}\right) F_s(3^{j(w)}2^{-h}x).
+\end{equation}
+Indeed the remaining stream starts afresh, including when the word
+ends in zeros. If \(j\ge s\), the last factor is one and the
+additional terms of \(N(w)\) vanish modulo \(3^s\).
+
+Choose the centered representative \(x=2^u a\) with \(a\) odd and
+\(2^{u+1}|a|<3^s\). Use \eqref{eq:cut} first with \(u\) bits and
+take absolute values. If \(J\sim{\rm Bin}(u,1/2)\), then
+\[
+                         |F_s(x)|\le\E|F_s(3^Ja)|.
+\]
+Use \eqref{eq:cut} again with \(h\) bits. The last factor now depends
+only on \(j\), so the phases within each such class can be added
+before taking absolute values. Define, for real \(z\),
+\[
+ B_{h,j}(z)=2^{-h}\!\!\sum_{\substack{|w|=h\\ j(w)=j}}
+       \ee\big(zN(w)/2^h\big),\qquad
+ G_h^*(z)=\sum_{j=0}^h |B_{h,j}(z)|.
+\]
+If \(V3^s\equiv1\bmod 2^h\), then \((1-V3^s)/2^h\)
+represents \(2^{-h}\bmod 3^s\). Thus the sum of the absolute
+weights in the second cut is
+\begin{equation}\label{eq:phase}
+               G_h^*(3^JaV-3^Ja/3^s).
+\end{equation}
+Here it matters that \(x\) was centered \emph{before} the first cut.
+The integer \(3^JaV\) is odd.
+
+\begin{lemma}\label{lem:quarter}
+For \(h\ge3\), \(2^{2h-4}\le u\) and any odd integer \(b\),
+\[
+                 \E\, G_h^*(3^Jb)\le\sqrt{2(h+1)/2^h}.
+\]
+\end{lemma}
+
+\begin{proof}
+At fixed length and weight, \(N(w)\bmod 2^h\) determines \(w\).
+The last bit is its parity. Subtract \(3^{j-1}\) when this bit is
+one and divide by two to recover the preceding numerator modulo
+\(2^{h-1}\), then repeat. Orthogonality gives
+\[
+ \sum_{z\bmod 2^h}|B_{h,j}(z)|^2=2^{-h}\binom hj.
+\]
+At most half this sum is over odd \(z\). Indeed, inserting
+\((-1)^z\) into the sum counts, with nonnegative weights, pairs
+whose numerators differ by \(2^{h-1}\) modulo \(2^h\).
+The powers of three are \(1\) or \(3\) modulo eight. Hence the
+orbit of \(b\) is disjoint from its negative. By complex conjugation
+its energy is at most a quarter of the displayed sum.
+
+The order of \(3\bmod 2^h\) is \(p=2^{h-2}\), since
+\(\ord(3^{2^k}-1)=k+2\) for \(k\ge1\) by successive squaring.
+The binomial law puts mass at most \(1/p+1/\sqrt u\) in each
+class modulo \(p\). To see this, each superlevel set of the
+binomial probabilities is an interval. An interval of length
+\(l\) in integers contains at most \(l/p+1\) members of a fixed
+class. Integrate over the level, using
+\(2^{-u}\binom u{\lfloor u/2\rfloor}\le1/\sqrt u\).
+For the last bound, induction gives
+\(\binom{2n}n^2/16^n\le1/(2n+1)\), and the next odd row has
+a no larger maximum.
+As \(p^2\le u\), each frequency in the orbit has mass at most
+\(2/p\). Cauchy--Schwarz now gives
+\[
+ (\E\,G_h^*)^2\le(h+1)\sum_j\E|B_{h,j}(3^Jb)|^2
+      \le (h+1)\frac{2}{4p} .
+\]
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:fourier}]
+We prove \(s^A|F_s(x)|\le C_A\) successively for \(A=1,2,3\), with
+\[
+ (C_0,C_1,C_2,C_3)=(1,2^{18},2^{46},2^{84}).
+\]
+The assertion for \(A=0\) is immediate. At the first level \(s\)
+where the assertion for \(A\) fails choose a primitive frequency
+of maximum modulus \(M=|F_s(x)|\). The previous power gives
+\(s> C_A/C_{A-1}=2^{8+10A}\). Write \(X=s/2^{18}\). We have
+\(1\le X^3 M\), since \(C_A\ge2^{18A}\) and \(X>1\).
+
+If \(J+h\le(1-c)s\) with \(c>0\), every continuation in the
+second cut has modulus at most \(c^{-A}M\). Its conductor exponent
+is \(s-J-j\). For a smaller exponent this follows from the minimality
+of \(s\), and at \(s\) itself it follows from the choice of \(x\).
+The latter case permits a cut with no ones.
+
+If \(u\le s/256\), use \(h=2\) and \(c=.996\). Since
+\(s>2^{18}\), every \(J\le u\) satisfies \(J+2\le s/256+2\le.004s\).
+The continuation bound therefore holds for every first word.
+With probability at least \(1/2\) we have \(2J\le u\), whence
+\(|3^Ja|/3^s\le1/2\). On this event the argument \(z\) in
+\eqref{eq:phase} lies within \(1/2\) of an odd integer. The
+two mixed words \(01,10\) have numerators \(1,2\), so
+\[
+          4G_2^*(z)=2+|1+\ee(z/4)|
+                   \le 2+2\cos(\pi/8)<3.848 .
+\]
+The other words of the first cut cost at most one in normalized
+weight. Hence \(M\le.981\,c^{-A}M\le .995M\), a contradiction.
+
+For \(u>s/256\) use the table. Retain \(J\le v\).
+\[
+\begin{array}{ccccc}
+\toprule
+ \text{range}&v&c&h&\text{values of }h\\
+\midrule
+ u<s&\lfloor9u/16\rfloor & .4& 2+5A&7,12,17\\
+ u\ge s&\lfloor51u/100\rfloor& .18&6+5A&11,16,21\\
+\bottomrule
+\end{array}
+\]
+We have \(5u\le8s\) by \(3^5<2^8\), so \(v+h+cs\le s\) in
+both rows. Substitution in the six cases gives
+\[
+    2^{2h-4}\le u,\qquad 2(h+1)\le(.9c^A)^2\,2^h .
+\]
+For the first inequality use \(u>2^{10A}\) in the first row
+and \(u>2^{8+10A}\) in the second. By Lemma~\ref{lem:quarter}
+the expectation of \(G_h^*(3^JaV)\) is at most \(.9c^A\), also
+when the discarded terms are removed without renormalizing.
+
+For retained words \(8J\le5(u-100)\) since \(u>1024\).
+Thus \(3^J\le2^{u-100}\), so \(|3^Ja|/3^s\le 2^{-101}\).
+Using \(N(w)/2^h\le(3/2)^h\), the real correction in
+\eqref{eq:phase} changes the sum of absolute weights by at most
+\(8\cdot 2^{-101}(3/2)^{21}<10^{-5}\).
+This gives a contribution at most
+\((.9c^A+10^{-5})c^{-A}M\le.95M\).
+
+Finally, the one-sided Hoeffding bounds with deviations \(u/16\)
+and \(u/100\) are \(\exp(-u/128)\) and \(\exp(-u/5000)\)
+respectively, both at most \(\exp(-6X)\).
+Since \(\exp(6X)\ge(1+X)^6\ge64X^3\), the discarded mass costs
+at most \(M/64\). The two contributions sum to less than \(M\),
+the desired contradiction.
+\end{proof}
+
+\section{The cost of adding ternary digits}\label{sec:mix}
+
+Write \(\rho_s=3^s\mu_s\) for the density with respect to uniform
+measure on \(G_s\). When \(m\le n\), view functions on \(G_m\) as
+functions on \(G_n\) by reduction. Norms in this section use uniform
+measure. The projection of \(\mu_n\) to \(G_m\) is \(\mu_m\), so the
+conditional mean of \(\rho_n\) on the first \(m\) digits is \(\rho_m\).
+
+\begin{proposition}\label{prop:mix}
+For \(2^{54}\le m\le n\),
+\[
+                 \|\rho_n-\rho_m\|_1\le M(m):=2^{68}/m^2 .
+\]
+\end{proposition}
+
+\begin{proof}
+First suppose \(25n\le27m\). We use the decomposition by offset
+size in Lau's argument~\cite{lau,axiom}. The point here is to sum
+over all possible numbers of ones \emph{within} each size range.
+Put
+\[
+ x=n/2^{54},\quad H=\lceil n\log_2 3\rceil,\quad l=H-1,\quad
+ w=\lceil\sqrt{128n\log n}\rceil,\quad J=\lceil2\log_2 n\rceil .
+\]
+Read \(l\) bits. Retain words whose number \(d\) of ones and real
+offset \(Y=N(w')/2^l\), for the word \(w'\), satisfy
+\[
+             k_-:=\lfloor H/2\rfloor-w\le d<
+             \lceil H/2\rceil+w=:k_+,\qquad Y<2^J .
+\]
+Since \(\log n\le40x\), we have \(w\le72\cdot2^{27}x+1\),
+\(21600w\le n\) and \(k_+-k_-\le2^{35}x\). Also
+\(J+1\le110+3\sqrt x\le128\sqrt x\), using
+\(\log x\le\sqrt x\). Throughout this range \(1\le d<n\) and
+\[
+      m-d+1\ge 2n/15,
+      \qquad 25/27-1.585/2-1/21600>2/15 .
+\]
+
+The two failures of the count restriction have total probability
+at most \(4n^{-16}\). Indeed they force a deviation of at least
+\(2w\) from \(2k\) for \(A_k\) at \(k=k_-\) or \(k_+\).
+The geometric sum bound in~\cite{axiom} gives
+\(2\exp[-\min((2w)^2/(32k),2w/8)]\) at each probe. Alternatively,
+one can apply Hoeffding's inequality directly to the first \(l\)
+bits, whose mean count is \(l/2\).
+
+For a finite fair word the real offset satisfies
+\(\Prob(Y\ge z)\le7/(z+2)\) for \(z\ge0\). For \(z\le5\) this
+is immediate. For larger \(z\), condition on the first bit. If
+the remaining offset is \(Y'\), the two possibilities are
+\(Y'/2\) and \((1+3Y')/2\). The induction follows from
+\[
+          \frac1{4z+4}+\frac3{4z+10}\le\frac1{z+2}.
+\]
+The offset restriction therefore discards mass at most \(7/n^2\).
+Deleting mass \(\eta\) changes the difference from its conditional
+mean by at most \(2\eta\) in \(L^1\). All deletions together cost at
+most \(15/n^2\).
+
+Partition the retained heads by \(d\) and by the interval containing
+\(Y\), using \([0,1)\) and \([2^{j-1},2^j)\) for \(1\le j\le J\).
+Let \(W_j\) denote the interval length, \(p_{dj}\) the original
+probability of the part, and \(\nu_{dj}\) the corresponding
+subprobability measure of the offset modulo \(3^n\).
+The integers \(N(w')\) in one part are distinct by the last-bit
+argument. Their interval has length \(2^l W_j\). In one class
+modulo \(3^n\) there are at most \(1+2^lW_j/3^n\) of them.
+As \(3^n/2^l\le2\), we obtain
+\[
+           3^n\sum_y\nu_{dj}(y)^2\le(W_j+2)p_{dj}.
+\]
+The rest of the word gives an independent convolution factor,
+the law of \(3^d2^{-l}Y_{n-d}\). Passing to the difference from
+the mean on \(G_m\) retains only characters of conductor \(3^r\)
+with \(r>m\). At these characters the convolution factor has
+modulus at most
+\[
+        \delta_n=2^{84}(15/2)^3 n^{-3}
+\]
+by Theorem~\ref{thm:fourier}, since \(r-d\ge2n/15\).
+Parseval and \(\|f\|_1\le\|f\|_2\) bound this part's contribution
+by \(\delta_n\sqrt{(W_j+2)p_{dj}}\).
+
+For each \(j\ge1\) the union over \(d\) is contained in
+\(\{Y\ge W_j\}\). Consequently \(\sum_d(W_j+2)p_{dj}\le7\)
+by the unconditional tail bound. For \(j=0\) it is at most three.
+Cauchy--Schwarz on each interval gives
+\[
+ \sum_{d,j}\sqrt{(W_j+2)p_{dj}}
+       \le(J+1)\sqrt{7(k_+-k_-)}\le2^{26}x.
+\]
+The total cost is at most
+\(2^{26}x\delta_n+15/n^2=(2^{53}15^3+15)/n^2<2^{65}/n^2\).
+
+For \(25n>27m\), split at \(r=\lceil107m/100\rceil\).
+Then \(m<r<n\) and \(25r\le27m\). Induction on \(n-m\) and
+the estimate just proved give
+\[
+    \|\rho_n-\rho_m\|_1
+       \le 2^{68}/r^2+2^{65}/r^2\le 2^{68}/m^2 ,
+\]
+as \((107/100)^2>9/8\).
+\end{proof}
+
+\section{Counting the predecessors of a seed}\label{sec:count}
+
+We adapt the fixed binary time argument of~\cite[\S\S4--5]{base}
+to new block lengths, radii and terminal parameters. We use
+Proposition~\ref{prop:mix} in place of Lau's mixing estimate
+and only need the final time bound at scales that contribute to
+the count. Put \(q_0=9\cdot 2^{54}+3\cdot2^{29}\).
+
+\begin{proposition}[Fixed binary time count]\label{prop:prior}
+There is a class \(d\bmod 3^{q_0}\) with the following property.
+Let \(t\ge2^{10}\) be odd, congruent to \(d\), and nonperiodic
+under the shortcut map that sends an odd \(n\) to \((3n+1)/2\)
+and an even \(n\) to \(n/2\). Take an integer \(c\ge2^{127}\).
+If \(N\ge2^{c+3}t\), at least \(2^{-200}t^{-25/11}N\) distinct
+odd integers \(s\) satisfy
+\begin{equation}\label{eq:window}
+ \frac{N}{4}(1-2/t)\le s<N,\qquad S^D(s)=C^{B+D}(s)=t
+\end{equation}
+for suitable integers \(B,D\ge0\) depending on \(s\). Writing
+\(A=\log(s/t)\), one has
+\begin{equation}\label{eq:time}
+ B\log 2-D\log 3-2/t\le A\le B\log 2-D\log 3,\qquad
+ D\le B/2+2^{-52}A/\log 2 .
+\end{equation}
+\end{proposition}
+\begin{proof}
+Set \(\alpha=\log_2 3\), \(\eta=1-\alpha/2\), so
+\(1.584<\alpha<1.585\) and \(.207<\eta<.208\).
+
+\paragraph{The count at fixed lengths.}
+A binary word \(w\) of length \(b\) with \(d(w)\) ones specifies
+inverse steps \(x\mapsto2x\) and \(x\mapsto(2x-1)/3\), read from
+left to right. Its weight in the count and its source are
+\[
+ \lambda_w=3^{d(w)}2^{-b},\qquad s_w=(t-N(w)/2^b)/\lambda_w .
+\]
+We keep integral sources. Integrality forces all intermediate
+steps to be integral, by reduction successively modulo three.
+Choose lengths \(B_j\) and radii \(r_j\). Block \(j\) allows
+all words with \(|d(w)-B_j/2|\le r_j\). In block zero also
+require \(N(w)/2^{B_0}\le3/4\), at least eight ones and the
+offset through the eighth one congruent to \(6275\bmod 3^8\).
+Write \(\mathcal L_j(t)\) for the integral words through block
+\(j\), \(S_j=\sum_{i=0}^j B_i\), \(R_j=\sum_{i=0}^j r_i\).
+Let \(d_-,d_+\) be the sums of the lower and upper integer count
+limits of the blocks, and \(W_j=d_+-d_-+1\). The mass we propagate is
+\[
+                 Z_j(t)=\sum_{w\in\mathcal L_j(t)}
+                      \lambda_w\,\rho_{k_j}(s_w).
+\]
+Here each \(\rho_{k_j}\) is evaluated modulo \(3^{k_j}\).
+
+Start with \(B_0=2^{58}\), \(r_0=3\cdot2^{29}\). For each \(j\ge0\)
+write \(S=S_j,\ x=S/2^{58},\ U=\sqrt{S(1+j/150)}\). Set
+\begin{align*}
+ B_{j+1}&=\lceil S/12\rceil,&
+ r_{j+1}&=\lceil 5U/4\rceil,&
+ k_j&=\lceil S/16\rceil,\\
+ \ell_{\max,j}&=S/50,&
+ \zeta_j&=64U,&
+ d_{T,j}&=\lceil S/20\rceil,\qquad m_j=150+j .
+\end{align*}
+Since \(r_0^2=9B_0\) and \(B_0/2-r_0\ge8\), we can
+use the proof of~\cite[Proposition~4.7]{base}. The precision \(k_0\)
+is free in that proof. The density \(\rho_{k_0}\) enters its mean
+calculation only through its average, which is one. Since
+\(q_0=B_0/2+r_0+k_0\), we get a class \(d\bmod3^{q_0}\)
+on which \(Z_0\ge .8763\).
+
+\paragraph{Propagation.}
+Use a prime for the next generation. We have
+\[
+ (13/12)S\le S'\le1.084S,\qquad
+ 1+j/150\le x,\quad U\le S/2^{29},\quad U'\ge1.04U.
+\]
+The bound on \(1+j/150\) follows by induction since \(151/150<13/12\).
+As \(r'\le1.26U\), we get \(R_j\le32U\), hence
+\(W_j\le65U\le65\cdot2^{29}x\). In particular \(2r'\le B'\).
+Write \(d'_B\) for the largest permitted count in the next block.
+We have \(d_+\le.500001 S,\ d'_B\le.042001S,\ k'\le.068S\).
+It follows that
+\begin{equation}\label{eq:pack}
+ \alpha(k'+d'_B+d_+)+40\le S,\qquad
+ \alpha(d_++B')+101+j\le S+B' ,
+\end{equation}
+using \(B'\le.084S\) and \(j\le150x\) in the second inequality.
+
+These are the spacing and offset conditions in the histogram
+argument of~\cite[\S4]{base}. The second keeps the total offset
+below \(3/4+2^{-100}\), by summing \(2^{-101-j}\).
+For fixed \(d(w)\), distinct prefixes give distinct integers
+\(s_w\) in an interval of length at most
+\((3/4+2^{-100})/\lambda_w\). The first inequality permits
+averaging modulo \(3^{k'+d'_B}\) at a cost of at most
+\(C_*=3/4+2^{-39}\) after multiplying by \(\lambda_w\).
+Thus every \(L^1\) error on this residue group costs at most
+\(C_*W_j\). In the proof
+of~\cite[Lemma~4.2]{base} the lower threshold for the precision
+enters only as the domain of the mixing bound. We may therefore
+use \(2^{54}\) and the function \(M\) of Proposition~\ref{prop:mix}.
+The proof of~\cite[Proposition~4.6]{base} with~\eqref{eq:pack}
+then gives
+\begin{align}
+ |Z_{j+1}-Z_j|&\le E_j,\label{eq:E}\\
+ E_j&=C_*W_j\bigl(M(k_j)+M(k')+2e^{-2(r')^2/B'}\bigr).\notag
+\end{align}
+Indeed, for the complete next block the binary splitting identity
+preserves the reference law. Replacing the input and output densities
+by their projections costs the two terms from
+Proposition~\ref{prop:mix}, since \(k'\ge k_j\ge2^{54}\).
+The omitted words cost at most their total probability by positivity
+and the transfer mass identity, followed by Hoeffding's inequality.
+
+\paragraph{Stopping on the last block.}
+Put \(X=N/4\). We need an index \(J\ge1\) for which
+\(\ell=\log_2(X/t)-S_J+\alpha d(w)\) lies in \([1,\ell_{\max,J}]\)
+for every prefix at \(J\). It suffices to cover \(\log_2(X/t)\)
+by the intervals
+\[
+  [S_j-\alpha d_-+1,\ S_j-\alpha d_++S_j/50].
+\]
+The first left endpoint is at most \(S_1+1<c+1\).
+The left endpoints increase by at least \(\eta B'>1\), and the
+next left endpoint minus the current right endpoint is at most
+\(\eta B'+\alpha(R_j+R_{j+1})+1-S/50<0\).
+Since \(X/t\ge2^{c+1}\), such a \(J\) exists.
+
+At \(J\) append a word \(v\) stopping at the first one for which
+\(|v|-\alpha d(v)\ge\ell\). Impose the caps
+\(|v|\le\ell/\eta+\zeta_J\) and
+\(|v|-\alpha d(v)-\ell\le m_J\). Let \(Z_*\) be the sum defining
+\(Z_J\) with the resulting integral continuations in place of the
+prefixes, still using \(k_J\). Let \(\beta\) be the sum of the
+weights \(\lambda_{wv}\) alone over those continuations whose
+overshoot is strictly below two. Write \(\mathcal S\) for their
+set of sources. We use the proofs of~\cite[Proposition~5.1,
+(T1)--(T2)]{base} with the parameters checked below. With the
+rounding allowance in the formalization, they give
+\begin{align}
+ |Z_*-Z_J|&\le T_J=C_*(2W_JM(k_J)+2^{-98}),\label{eq:T}\\
+ Z_*&\le 2^{177} t^{14/11}\beta+2^{-32},\qquad
+ |\mathcal S|\ge X(1-2/t)\beta/t.\label{eq:census}
+\end{align}
+We detail the hypotheses because the caps have changed.
+Suppress \(J\) in the parameters. For the first-passage
+estimate we have \(1\le\ell_{\max}\),
+\(\zeta\le\ell_{\max}/\eta\le .1S\), \(2^{100}W_J\le2^{m_J}\)
+by \(x\le2^J\), and
+\[
+ \alpha\sqrt{m_J\log 2\,(\ell_{\max}/\eta)}
+      <6U<\eta\zeta-\eta-m_J .
+\]
+Here \(m_J=150U^2/S\le150U/2^{29}\).
+Also \((\ell_{\max}(1/\eta-1)+\zeta)/\alpha\le d_T\), so the
+number of ones in \(v\) is at most \(d_T\).
+Using \(k_J\le.062501S\), \(d_T\le.050001S\)
+and \(|v|<.101S\), we obtain
+\[
+  \alpha(k_J+d_T+d_+)+40\le S,\qquad
+       (\alpha-1)|v|+\alpha d_++10\le S .
+\]
+These replace \eqref{eq:pack} for the terminal family. The first
+allows the same histogram comparison, now with a prefix-free
+continuation for each \(d(w)\). The second controls the added
+offset. The overshoot cap \(m_J\) is an integer. The lift
+count also needs \(X(1-2/t)\ge3^{k_J}\). Indeed
+\(\ell\ge1\) gives \(X/t\ge 2^{S+1}/3^{d_+}\), so the first
+inequality above gives this with room to spare.
+In the census, nonperiodicity ensures that two different
+words cannot give the same source. The final bit makes the source
+odd, and the overshoot restriction puts it in \([X(1-2/t),4X)\).
+The estimate on \(Z_*\) in~\eqref{eq:census} uses the lift count
+of~\cite[\S5]{base}. Its application with the displayed parameters
+is formalized in \leanlink{Level/Local/Census.lean}{Zterm\_le\_census7}.
+
+\paragraph{Total loss.}
+We have \(M(k_j),M(k')\le2^{-40}x^{-2}\). Moreover
+\[
+       2e^{-2(r')^2/B'}\le2e^{-37(1+j/150)}\le2^{-51}x^{-2}
+\]
+since \(2(5/4)^2/.084>37\) and \(\log x\le j/10\).
+Substitution gives \(E_j\le.0477/x\) and \(T_J\le.0477\).
+As \(\sum_{j\ge0}2^{58}/S_j\le13\),
+\[
+  \sum_{j<J}E_j+T_J+2^{-10}
+       \le14\cdot.0477+2^{-10}<.669<.8763 .
+\]
+Thus \(Z_*\ge2^{-10}\). It follows from~\eqref{eq:census}
+that \(\beta t^{14/11}\ge2^{-188}\), giving the stated count.
+
+\paragraph{Time bounds.}
+For \(s\in\mathcal S\), let \(B,D\) denote the length and number
+of ones of \(wv\). Its real offset \(\theta\) lies in \([0,1]\).
+Then \(s3^D=(t-\theta)2^B\), which gives the first inequalities
+of~\eqref{eq:time}. The stopping rule gives
+\[
+ D-B/2\le d_+-S/2+\eta\zeta/\alpha\le128U .
+\]
+Put \(P=\max(2^{127},S-\alpha d_+)\). Both terms are bounded
+by \(\log_2(s/t)\). For the first use
+\(s\ge X(1-2/t)\ge2^ct\). For the second use
+\(\ell\ge1\) and \(1-2/t>1/2\).
+We have \(P\ge .2S\) and \(1+J/150\le8P/2^{126}\).
+For \(J\le710\) the latter follows from \(P\ge2^{127}\).
+For \(J\ge710\), \(S_{710}\ge2^{129}\) since
+\((13/12)^{10}>2\), and induction gives
+\(1+J/150\le8S/2^{129}\).
+Squaring now gives \(128U\le2^{-52}P\), as required.
+\end{proof}
+
+\section{Routing at the reduced precision}\label{sec:blocks}
+
 An inverse Syracuse step of valuation \(a\ge1\) sends \(x\) to
 \(I_a(x)=(2^a x-1)/3\) when this is integral. For positive odd \(x\)
 the result is then positive and odd, and \(S(I_a(x))=x\).
 A unit means a residue prime to three.
 
 \begin{theorem}\label{thm:route}
-Let \(q\ge 2^{121}\) be an integer. From any positive odd unit one
-can reach any prescribed unit class modulo \(3^q\) in \(62q\)
-inverse Syracuse steps with total valuation at most \(252q^2\).
+Let \(2^{57}\le q\le 2^{58}\) be integral. From any positive odd
+unit one can reach any prescribed unit class modulo \(3^q\) in
+\(120q\) inverse Syracuse steps with total valuation at most
+\(2904q^2\).
 \end{theorem}
 
-At the precision needed for the count, the first proof used
-\(2^{1268}\) blocks of 62 steps. It bounded how many signed powers
-of two were sufficient to represent every displacement. Here a
-representation using \(r\) terms receives weight \(e^{-\lambda r}\).
-Keeping track of the short representations gives a stronger growth
-estimate for the set of possible starting classes. This brings the
-number of blocks down to \(q\).
-
-The formal routing proof uses the start \(1\) and
-\(2^{121}\le q\le2^{122}\). One additional inverse step deals with
-classes divisible by three.
+Our earlier construction used blocks of 62 steps. To complete such
+a block one needs a leading power of two in a prescribed class
+modulo \(3^{63}\). At the smaller precision used here the period
+of these powers is longer than the block's entire valuation budget.
+We shorten the block to twenty steps and recalculate the growth
+estimate with eighteen free exponents.
 
 An asymptotically stronger theorem of \texttt{lyapunov\_weaver}
 and \texttt{fourier\_wren}~\cite[Theorem~8]{ww} gives total valuation
@@ -130,31 +635,31 @@ the growth of finite sets of translations. For an earlier multistep
 seed construction using windows of cumulative exponents, see
 Davis~\cite[\S7]{davis}.
 
-\section{Blocks with a common multiplier}
+\subsection{Blocks with a common multiplier}
 
-We pass from precision \(n+62\) to \(n\) in one block. Give the \(62\)
+We pass from precision \(n+20\) to \(n\) in one block. Give the \(20\)
 steps total valuation \(4n\). Their successive remaining sums, after
-one through \(61\) steps, are precisely the parameters
+one through \(19\) steps, are precisely the parameters
 \[
-                  4n>b_0>b_1>\cdots>b_{60}>0 .
+                  4n>b_0>b_1>\cdots>b_{18}>0 .
 \]
 Conversely, consecutive differences in this list, with \(4n\) and
 \(0\) adjoined, give the valuations. The endpoint of the block is
 \begin{equation}\label{eq:block}
- \frac{2^{4n}x-H(b)}{3^{62}},\qquad
- H(b)=2^{b_0}+\sum_{j=1}^{60}3^j2^{b_j}+3^{61}.
+ \frac{2^{4n}x-H(b)}{3^{20}},\qquad
+ H(b)=2^{b_0}+\sum_{j=1}^{18}3^j2^{b_j}+3^{19}.
 \end{equation}
 If the endpoint is integral, reduction of the numerator modulo \(3\)
 gives integrality of the first step. Dividing by three and repeating
 gives integrality throughout. Each input to an integral step is a
 unit, since \(2^e x\equiv1\bmod 3\).
 
-Set \(P=3^{n-1}\), \(Q=3^{63}\), and \(L=2\cdot3^{62}\).
+Set \(P=3^{n-1}\), \(Q=3^{21}\), and \(L=2\cdot3^{20}\).
 Fix an integer representative \(z\) of a unit modulo \(Q\), and an
 output digit \(y\in\{1,2\}\). Write \(x=z+Qu\), \(u\in\Z/P\Z\), and put
 \begin{equation}\label{eq:translations}
  T=T_n(z,y)=
- \left\{\frac{2^{4n}z-3^{62}y-H(b)}{Q}\bmod P:
+ \left\{\frac{2^{4n}z-3^{20}y-H(b)}{Q}\bmod P:
      b\text{ as above, the quotient integral}\right\}.
 \end{equation}
 The endpoints in the output fiber \(y+3\Z\), modulo \(3^n\), are
@@ -172,7 +677,7 @@ many binary displacements can be realized with \(k\) translations.
 The number \(k\) is an auxiliary parameter. An inverse path takes
 just one translation at each block.
 
-\section{A weighted inequality on binary words}\label{sec:binary}
+\subsection{A weighted inequality on binary words}\label{sec:binary}
 
 Fix odd integers \(b,c_0,c_1,\ldots\) and an integer \(e_0\).
 Write \(\Omega_m=\{0,\ldots,2^m-1\}\). A move from \(x\) to \(y\)
@@ -259,33 +764,30 @@ The penultimate inequality uses concavity of \(1-e^{-t}\) on
 \(-\log(1-s)\le s/(1-s)\) for \(s=u/\lambda\).
 \end{proof}
 
-\section{Realizing binary moves by inverse blocks}\label{sec:pack}
+\subsection{Realizing binary moves by inverse blocks}\label{sec:pack}
 
-From now on \(n\ge2^{121}\). Set
+Throughout the block argument \(2^{57}\le n\le2^{66}\). Set
 \[
- m=240\lceil n/151\rceil,\quad D=2^m,\quad
- h=L+\max(10^6,\,400+\lceil\log_2 n\rceil).
+ m=240\lceil n/151\rceil,\qquad D=2^m,\qquad h=L+10^6 .
 \]
-We shall use the inequalities
+Then
 \begin{equation}\label{eq:room}
- D\ge1000P,\qquad m\le1.6n,\qquad m+h+70+L<4n,\qquad
- 2h+1+\sqrt n\le 2^{40}\sqrt n .
+ D\ge1000P,\qquad m\le1.6n,\qquad m+h+70+L<4n .
 \end{equation}
 Indeed \(3^{151}<(3/4)2^{240}\) and \((4/3)^{25}>1000\).
-For the last two inequalities use
-\(\lceil\log_2 n\rceil\le\sqrt n\) and
-\(2L+2\cdot10^6+801<(2^{40}-3)\sqrt{2^{121}}\).
+The other two inequalities follow from
+\(m\le240(n+150)/151\) and \(L=2\cdot3^{20}\).
 
 In~\eqref{eq:move} use
 \[
-      b=3^{62},\qquad e_0=0,\qquad c_j=3^{59-(j\bmod60)}.
+      b=3^{20},\qquad e_0=0,\qquad c_j=3^{17-(j\bmod18)}.
 \]
 The multiplier \(b\) is odd, so Lemma~\ref{lem:weight} still
 applies. Its particular value will cancel the division by \(Q\)
 in~\eqref{eq:translations}.
 
 \begin{lemma}\label{lem:real}
-For \(0\le r\le m\) let \(k_r=\lceil r/60\rceil+2h\).
+For \(0\le r\le m\) let \(k_r=\lceil r/18\rceil+2h\).
 There is a residue \(B_r\bmod P\) such that every move from
 \(x\) to \(y\) in \(\Omega_m\) with at most \(r\) marks satisfies
 \[
@@ -296,7 +798,7 @@ of marks up to \(r\).
 \end{lemma}
 \begin{proof}
 We first explain two properties of the blocks in~\eqref{eq:block}.
-Given decreasing positive \(b_1,\ldots,b_{60}\) with \(b_1\le B\)
+Given decreasing positive \(b_1,\ldots,b_{18}\) with \(b_1\le B\)
 and \(B+L<4n\), we can choose \(B<b_0\le B+L\) to make the
 quotient in~\eqref{eq:translations} integral. The required residue
 of \(2^{b_0}\) modulo \(Q\) is a unit since it is \(2^{4n}z\bmod3\).
@@ -306,27 +808,27 @@ The powers of \(2\) run through the units modulo \(Q\) in any
 
 Second, for \(0\le t\le m+h\) there exist two translations whose
 integer representatives differ by \(2^{t+1}\). Set \(b_i=t+70-i\)
-for \(1\le i\le58\), then use the two choices
+for \(1\le i\le16\), then use the two choices
 \((t+7,t+4)\) and \((t+3,t+1)\) for the last two positions.
 The difference in \(H\) is
 \[
-  3^{59}2^t(2^7+3\cdot2^4-2^3-3\cdot2)
-   =3^{59}2^t\cdot162=Q\,2^{t+1}.
+  3^{17}2^t(2^7+3\cdot2^4-2^3-3\cdot2)
+   =3^{17}2^t\cdot162=Q\,2^{t+1}.
 \]
 The same \(b_0\) completes both blocks, using \(B=t+70\).
 Equation~\eqref{eq:room} ensures there is space.
 
 \paragraph{Placing the marks.}
-Start with \(\ell=\lceil r/60\rceil\) identical blocks, each
-with \(b_i=m+61-i\) for \(1\le i\le60\), completed using
-\(B=m+60\). Write \(V_0\) for the sum of their translations,
+Start with \(\ell=\lceil r/18\rceil\) identical blocks, each
+with \(b_i=m+19-i\) for \(1\le i\le18\), completed using
+\(B=m+18\). Write \(V_0\) for the sum of their translations,
 using the integer quotients. For a move with \(j\le r\) marks,
 let \(W\) be the sum in~\eqref{eq:move}. Place the successive
-marks in groups of sixty, one group in each block. In a block,
-use the positions \(60,59,\ldots,1\) in that order. For mark
+marks in groups of eighteen, one group in each block. In a block,
+use the positions \(18,17,\ldots,1\) in that order. For mark
 number \(u\), starting at \(u=0\), set
 \[
-                  b_{60-(u\bmod60)}=1+i_u .
+                  b_{18-(u\bmod18)}=1+i_u .
 \]
 The marked positions have exponents at most \(m\). The unused
 positions keep their original larger exponents, so strict order
@@ -343,9 +845,9 @@ Since \(Q\) is odd,
              V-V_0=-2(y-x)+2^{m+1}v,\qquad v\in\Z.
 \]
 Each \(H\) is between \(0\) and \(2^{m+L+200}\) by summing
-the \(62\) terms. Hence
+the \(20\) terms. Hence
 \(2^{m+1}|v|\le\ell\,2^{m+L+200}+2^{m+1}\).
-Using \(\ell\le 2n\) gives \(|v|<2^h\).
+Using \(\ell\le 2n\le2^{67}\) gives \(|v|<2^h\).
 
 \paragraph{A common correction.}
 For every \(0\le i<h\), reserve two more translations.
@@ -358,12 +860,12 @@ therefore cancel \(2^{m+1}v\). The offset
 was chosen.
 \end{proof}
 
-\section{Growth of a single sumset}\label{sec:growth}
+\subsection{Growth of a single sumset}\label{sec:growth}
 
 For nonempty \(A\subseteq\Z/P\Z\) define the deficit
 \(d(A)=\log(P/|A|)\) and put
 \[
-                 \Phi(x)=\sqrt{x}+2^{50}\log x\qquad (x>0).
+                 \Phi(x)=\sqrt{x}+2^{16}\log x\qquad (x>0).
 \]
 The square root accounts for the cost of placing the marks.
 The logarithm accounts for the fixed reserve in Lemma~\ref{lem:real}.
@@ -371,7 +873,7 @@ The logarithm accounts for the fixed reserve in Lemma~\ref{lem:real}.
 \begin{proposition}\label{prop:drop}
 If \(d(A+T)\ge1/2\), then
 \[
-             \Phi(d(A))-\Phi(d(A+T))\ge 44/\sqrt n.
+             \Phi(d(A))-\Phi(d(A+T))\ge \frac{66}{5\sqrt n}.
 \]
 The assertion also holds with \(-T\) in place of \(T\).
 \end{proposition}
@@ -393,44 +895,49 @@ or \(\lceil D/P\rceil\) representatives. In particular
 \begin{align*}
  |Y_r|/D
  &\le 1.001 |A_0+k_rT|/P\\
- &\le 1.001\exp\bigl(-d+g(2h+1)+gr/60\bigr).
+ &\le 1.001\exp\bigl(-d+g(2h+1)+gr/18\bigr).
 \end{align*}
 This is where the common offset matters. No factor for the number
 of allowed mark counts occurs.
 
-Take \(\lambda=\tfrac32\sqrt{d/n}\). If \(g<88\sqrt{d/n}\),
-then \(u=g/60\le44\lambda/45\).
+Take \(\lambda=\tfrac32\sqrt{d/n}\). If \(g<\tfrac{132}5\sqrt{d/n}\),
+then \(u=g/18\le44\lambda/45\).
 Lemmas~\ref{lem:weight} and~\ref{lem:upper} give
 \[
   \sqrt{.999}\exp(-d/2-m\lambda^2/8)
-  \le 1.001\exp\bigl(-d+g(2h+1)+45g/(60\lambda)\bigr).
+  \le 1.001\exp\bigl(-d+g(2h+1)+45g/(18\lambda)\bigr).
 \]
 Since \(m\le1.6n\), we have \(m\lambda^2/8\le .45d\).
-Also \(45/(60\lambda)\le\sqrt n\) and
-\(\log(1.001/\sqrt{.999})<.003\). It follows that
+Since \(d\ge1/2\) and \(n\le2^{66}\), we have
+\(\lambda\ge(3/4)2^{-33}\). Thus
 \[
- .044d\le .05d-.003\le (2h+1+\sqrt n)g\le 2^{40}\sqrt n\,g.
+ 2h+1+\frac{45}{18\lambda}
+ \le 2h+1+\tfrac{10}3\,2^{33}<.044\cdot 2^{40}.
 \]
-Combining the two cases, and using monotonicity in \(d\), yields
+As \(\log(1.001/\sqrt{.999})<.003\), it follows that
 \[
-  d(A)-d(A+T)\ \ge\ g\ \ge\
-   \min\left\{88\sqrt{\frac{d(A)}n},
-              \frac{.044\,d(A)}{2^{40}\sqrt n}\right\}.
+ .044d\le .05d-.003\le \left(2h+1+\frac{45}{18\lambda}\right)g .
+\]
+Combining the two cases gives
+\[
+  d(A)-d(A+T)\ge g\ge
+   \min\left\{\frac{132}5\sqrt{\frac{d(A)}n},\ \frac{d(A)}{2^{40}}\right\}.
 \]
 Put \(x=d(A)\) and \(y=d(A+T)\). In the first case
-\(\sqrt x-\sqrt y\ge(x-y)/(2\sqrt x)\ge44/\sqrt n\).
+\(\sqrt x-\sqrt y\ge(x-y)/(2\sqrt x)\ge66/(5\sqrt n)\).
 In the second,
-\(2^{50}\log(x/y)\ge2^{50}(x-y)/x\ge44/\sqrt n\).
+\(2^{16}\log(x/y)\ge2^{16}(x-y)/x\ge2^{-24}\ge66/(5\sqrt n)\)
+since \(n\ge2^{57}\).
 Both terms of \(\Phi\) are increasing. Negating \(A\)
 gives the assertion for \(-T\).
 \end{proof}
 
-\section{Meeting at an intermediate precision}\label{sec:meet}
+\subsection{Meeting at an intermediate precision}\label{sec:meet}
 
 \begin{proof}[Proof of Theorem~\ref{thm:route}]
-Fix a unit target \(a\bmod3^q\). For \(n=q+62i\) call a
+Fix a unit target \(a\bmod3^q\). For \(n=q+20i\) call a
 unit class modulo \(3^n\) good if \(i\) blocks take it to \(a\).
-Use the totals \(4(n-62),4(n-124),\ldots,4q\) in that order,
+Use the totals \(4(n-20),4(n-40),\ldots,4q\) in that order,
 with unit endpoints. Call the remaining unit classes bad.
 These definitions depend only on the residues by~\eqref{eq:block}.
 At precision \(q\) the single class \(a\) is good.
@@ -443,7 +950,7 @@ Proposition~\ref{prop:drop} between consecutive precisions.
 
 \paragraph{Good classes, increasing precision.}
 Fix an output digit \(y\) with \(G_n(y)\ne\varnothing\).
-Split any input fiber at \(n+62\) into its \(3^{62}\) equal
+Split any input fiber at \(n+20\) into its \(3^{20}\) equal
 parts according to the residue \(z\bmod Q\). The good inputs
 in each part include all \(u\) for which
 \[
@@ -454,7 +961,7 @@ the whole input fiber is at least the fraction of that part,
 so the new deficit is no greater than \(d(G_n(y)-T_n(z,y))\).
 
 \paragraph{Bad classes, decreasing precision.}
-Given an input fiber at \(n+62\) containing a bad class,
+Given an input fiber at \(n+20\) containing a bad class,
 choose a part of largest bad fraction. Multiply its set of bad
 parameters by \(2^{4n}\) and call the resulting set \(A\).
 Then \(A+T_n(z,y)\subseteq B_n(y)\) for either output digit \(y\),
@@ -466,108 +973,62 @@ The deficit cannot increase, since a translate preserves size.
 While the new deficit is at least \(1/2\), its potential decreases by
 at least
 \[
- \frac{44}{\sqrt n}\ \ge\
- \frac{44}{31}\bigl(\sqrt{n+62}-\sqrt n\bigr).
+ \frac{66}{5\sqrt n}\ \ge\
+ \frac{33}{25}\bigl(\sqrt{n+20}-\sqrt n\bigr).
 \]
 Here \(n\) is the smaller of the two precisions.
 
 \paragraph{The two majorities.}
 Put
 \[
- R=q+62\lfloor q/24\rfloor,\qquad U=q+62q=63q .
+ R=q+20\lfloor3q/20\rfloor,\qquad U=q+20(6q)=121q .
 \]
-At either endpoint \(V=q,U\), a nonempty set in one fiber has
-deficit at most \(s_V=(V-1)\log3\). We have
+The whole range lies in \([2^{57},2^{66}]\). At \(V=q,U\), a
+nonempty subset of a fiber has deficit at most \(s_V=(V-1)\log3\).
+Using \(\log3<1.1\), \(\log(2V\log3)<100\) and
+\(100\cdot2^{16}<.02\sqrt q\), we obtain
 \begin{equation}\label{eq:slack}
- \Phi(s_V)-\Phi(1/2)
- \le 1.05\sqrt V+2^{50}\log(2V\log3)
- \le 1.05\sqrt V+.07\sqrt q .
+ \Phi(s_V)-\Phi(1/2)\le1.05\sqrt V+.02\sqrt q .
 \end{equation}
-Indeed \(\log(126q\log3)/\sqrt q\) is decreasing in our range,
-and at \(q=2^{121}\) the logarithm is below \(100\).
-
-Since \(1.89\sqrt q\le\sqrt R\le1.90\sqrt q\), we have
+Since \(1.99\sqrt q<\sqrt R\le2\sqrt q\),
 \[
- \frac{44}{31}(\sqrt R-\sqrt q)>(1.05+.07)\sqrt q .
+ \frac{33}{25}(\sqrt R-\sqrt q)>1.07\sqrt q .
 \]
-Starting with \(a\), the good deficit in each fiber at \(R\)
-must therefore be below \(1/2\), by summation and~\eqref{eq:slack}.
-If any bad class remained at \(U\), we could argue from its fiber
-in the other direction. Since \(\sqrt U\ge7.9\sqrt q\),
+Starting with \(a\), the good deficit in each fiber at \(R\) is
+therefore below \(1/2\), by summation and~\eqref{eq:slack}.
+If any bad class remained at \(U\), start from its fiber in the
+other direction. As \(\sqrt U=11\sqrt q\),
 \[
- \frac{44}{31}(\sqrt U-\sqrt R)>1.05\sqrt U+.07\sqrt q .
+ \frac{33}{25}(\sqrt U-\sqrt R)>1.05\sqrt U+.02\sqrt q .
 \]
-This would give a bad deficit below \(1/2\) in the same fiber
-at \(R\). Both fractions would exceed \(e^{-1/2}>1/2\), a
-contradiction. Thus all unit classes at \(U\) are good. Taking
-the actual starting integer in its class gives a path of \(q\)
-blocks, each of total at most \(4U\).
+The bad deficit in the same fiber at \(R\) would be below
+\(1/2\) as well. Both fractions would exceed \(e^{-1/2}>1/2\),
+a contradiction. Hence all unit classes at \(U\) are good.
+Lifting the path at the given starting integer gives \(6q\)
+blocks of twenty steps with total valuation at most
+\(4U\cdot6q=2904q^2\).
 \end{proof}
 
-\section{Counting the predecessors of a seed}
-
-The earlier paper uses precision
-\(q_B=3984360917365285336676777750216164893\)
-on Row~B, with initial binary length \(11\cdot2^{119}\) and Lau's
-mixing estimate. The Fourier argument
-behind this estimate uses a version of Tao's stopping-time
-bound~\cite[Lemma~7.9]{tao}. In the Lean development it appears in
-\leanlink{CollatzPosDens/StoppingTrace/TrLemma79.lean}{TrLemma79}.
-
-\begin{proposition}[Fixed binary time count]\label{prop:prior}
-There is a class \(d\bmod 3^{q_B}\) with the following property.
-Let \(t\ge2^{10}\) be odd, congruent to \(d\), and nonperiodic
-under the shortcut map that sends an odd \(n\) to \((3n+1)/2\)
-and an even \(n\) to \(n/2\). Suppose that
-\[
- S^r(t)=C^k(t)=1,\qquad k\le\log_2 t+3r .
-\]
-Take an integer \(c\ge2^{121}\) with \(3r+2\le10^{-8}c\).
-If \(N\ge2^{c+3}t\), at least \(2^{-200}t^{-25/11}N\) distinct
-odd integers \(s\) satisfy
-\begin{equation}\label{eq:window}
- \frac{N}{4}(1-2/t)\le s<N,\qquad S^D(s)=C^{B+D}(s)=t
-\end{equation}
-for suitable integers \(B,D\ge0\) depending on \(s\). Writing
-\(A=\log(s/t)\), one has
-\begin{equation}\label{eq:time}
- B\log 2-D\log 3-2/t\le A\le B\log 2-D\log 3,\qquad
- D\le B/2+2^{-52}A/\log 2 .
-\end{equation}
-\end{proposition}
-\begin{proof}
-Use the class \(y_0\) of~\cite[Proposition~4.7]{base}, for which the
-initial mass is at least \(0.8763439857073\). The proof of
-\cite[Proposition~7.2]{base} at \(X=N/4\) counts the distinct sources
-in~\eqref{eq:window}, with prefactor at least \(2^{-184}\) on Row~B.
-Its time hypothesis \(0.012c\log 2\ge3r+1\) follows from ours. In
-the notation of the proof of part (T3) of
-\cite[Proposition~5.1]{base}, \(B\) is the binary length and \(D\)
-the number of odd steps. The real offset belongs to \([0,1]\),
-giving the first inequalities in~\eqref{eq:time}. The excess over
-\(B/2\) is at most \(\Delta_J\), with
-\(\Delta_J\le2^{-53}\log_2(s/t)\) on Row~B. We have weakened both
-the count and the excess estimate to match the formal proof.
-\end{proof}
+\section{The final count}
 
 \begin{proof}[Proof of Theorem~\ref{thm:count}]
 Put
 \[
- q=q_B+1,\qquad
- H=252q^2,\qquad c=2^{192}.
+ q=q_0+1,\qquad
+ H_*=2904q^2,\qquad c=2^{127}.
 \]
-Thus \(2^{121}<q<2^{122}\). For the residue \(d\) in
+Thus \(2^{57}<q<2^{58}\). For the residue \(d\) in
 Proposition~\ref{prop:prior}, route from \(1\) to the unit
 \((3d+1)/2\bmod3^q\) by Theorem~\ref{thm:route}. This class is
 well defined since \(d\) is given modulo \(3^{q-1}\).
 If the integer reached is \(v\), let \(t=(2v-1)/3\).
-Then \(t\equiv d\bmod3^{q_B}\) and \(S(t)=v\).
+Then \(t\equiv d\bmod3^{q_0}\) and \(S(t)=v\).
 
 For \(x'=I_a(x)\) we have \(3x'+1=2^ax\le4x'\), hence
 \(2^{a-2}x\le x'<2^a x\). Each block increases the integer
-by a factor at least \(2^{4q-124}\), and \(v/2\le t<v\).
-It follows that \(2^{66176}<t<2^H\).
-The path from \(t\) to \(1\) has \(r=62q+1\) odd steps.
+by a factor at least \(2^{4q-40}\), and \(v/2\le t<v\).
+It follows that \(2^{10}<t<2^{H_*}\).
+The path from \(t\) to \(1\) has \(r=120q+1\) odd steps.
 Since \(t>2\) and the shortcut cycle through \(1\) is
 \(\{1,2\}\), the seed is nonperiodic. If \(E\) denotes the total
 valuation, then \(2^{E-2r}\le t\), so the ordinary path has length
@@ -575,16 +1036,17 @@ valuation, then \(2^{E-2r}\le t\), so the ordinary path has length
 
 The three integer comparisons needed for the count are
 \[
-  10^8(3r+2)\le c,\qquad 5+c+H\le 2^{253},\qquad
-  212+3H\le 2^{253}.
+  10^8(3r+2)\le c,\qquad 5+c+H_*\le 2^{128},\qquad
+  212+3H_*\le 2^{128}.
 \]
-Each follows by substituting the value of \(q\) above.
-We may assume \(N\ge 2^{2^{253}}\), since otherwise the
+In fact \(5+c+H_*<.725\cdot2^{128}\) and
+\(212+3H_*<.674\cdot2^{128}\), by direct substitution.
+We may assume \(N\ge 2^{2^{128}}\), since otherwise the
 claimed floor is zero. Thus \(N\ge 2^{c+3}t\).
 Proposition~\ref{prop:prior} gives at least
 \[
-             2^{-200}t^{-25/11}N\ge2^{-200-3H}N
-                          \ge N/2^{2^{253}}
+             2^{-200}t^{-25/11}N\ge2^{-200-3H_*}N
+                          \ge N/2^{2^{128}}
 \]
 distinct starting values.
 Moreover \(1-2/t>4/5\), so all the counted integers lie strictly
@@ -617,33 +1079,35 @@ Both times are integers, proving the assertion with floors.
 
 The Lean theorem is
 \leanlink{Solution.lean}{CollatzLocal.localized\_positive\_density}
-at commit \texttt{5923aba} of~\cite{code}. It quantifies over all
+at commit \texttt{c0aeca65} of~\cite{code}. It quantifies over all
 natural \(N\), including zero. It uses \(n\in\{0,\ldots,N-1\}\)
 and \(N<5n\) for the interval, and the definitions of both maps
 and bounded-time reachability from~\cite{axiom}. Its axioms are
 \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}.
 
-The formal routing statement starts at \(1\) and covers
-\(2^{121}\le q\le2^{122}\). In this range \(n\le2^{130}\), so
-\(h=L+10^6\) is fixed. In Proposition~\ref{prop:drop}, Lean uses
-\(45/(60\lambda)\le2^{65}\) and
-\(2h+1+2^{65}<.044\cdot2^{105}\) to obtain \(g\ge d/2^{105}\)
-in the second case. The resulting potential decrease is sufficient
-since \(2^{-55}\sqrt n\ge44\). The extension to arbitrary odd unit
-starts and all higher precisions is proved here on paper.
+The Fourier and mixing estimates are formalized at the precisions
+stated here. In Lean, \texttt{band\_count\_of\_seed7} combines the count
+of Proposition~\ref{prop:prior} with the time from the seed to
+\(1\). The construction of the seed supplies the required bounds.
+The formal routing theorem uses the start \(1\) and
+\(2^{57}\le q\le2^{58}\). The extension in Theorem~\ref{thm:route}
+to an arbitrary positive odd unit follows on paper because every
+unit class at the upper precision is good. One can check the density
+statement with both maps written out in
+\leanlink{Level/Local/Audit.lean}{Audit.lean}.
 
 \begin{center}
 \small
 \begin{tabular}{@{}ll@{}}
 \toprule
-Step & Lean declaration in \texttt{Route.Moment}\\
+Step & Lean declarations\\
 \midrule
-Binary weight bounds & \leanlink{Level/Route/MLower.lean}{lower}, \leanlink{Level/Route/MUpper.lean}{upper}\\
-Packing and correction & \leanlink{Level/Route/MRows.lean}{layout}, \leanlink{Level/Route/MRealize.lean}{realizes}\\
-Petridis iteration & \leanlink{Level/Route/MPetridis.lean}{minimize}\\
-Potential decrease & \leanlink{Level/Route/MGrowth.lean}{grows}\\
-Opposed growth & \leanlink{Level/Route/MIteration.lean}{all\_at}\\
-Routing and the count & \leanlink{Level/Route/MMain.lean}{routing}, \leanlink{Level/Route/MMain.lean}{density}\\
+Fourier estimate & \leanlink{Level/Dyadic/Cut.lean}{cut}, \leanlink{Level/Dyadic/Spread.lean}{spread\_small}, \leanlink{Level/Dyadic/Cubic.lean}{cubic}\\
+Change of precision & \leanlink{Level/Local/Mix.lean}{smooth7\_of\_cubic}\\
+Fixed lengths and time bounds & \leanlink{Level/Local/Row.lean}{row7\_good}, \leanlink{Level/Local/Window.lean}{band\_count\_of\_seed7}\\
+Binary moves and growth & \leanlink{Level/ShortRoute/Encode.lean}{realizes}, \leanlink{Level/ShortRoute/Moment.lean}{grows}\\
+Routing and seed & \leanlink{Level/ShortRoute/Iteration.lean}{all\_at}, \leanlink{Level/ShortRoute/Seed.lean}{formAq}\\
+Density & \leanlink{Level/Local/Main.lean}{density7}\\
 \bottomrule
 \end{tabular}
 \end{center}
@@ -653,14 +1117,14 @@ inequality formalized by Ya\"el Dillies and George Shakan in
 \href{https://github.com/leanprover-community/mathlib4/blob/065356127b1dc0016f66b7283ce0ce2c4055aa55/Mathlib/Combinatorics/Additive/PluenneckeRuzsa.lean}{Mathlib}.
 
 \section*{Use of AI}
-Rahil Banthia directed the research. OpenAI's GPT via Codex was
-used to develop the weighted argument, write the Lean proofs,
-check constants, search the literature and draft the paper.
-Separate model instances checked the mathematics and sources.
-Anthropic's Claude Opus also reviewed the paper. The earlier
-density development~\cite{base} also used Claude via Claude Code
-and Google's Gemini via Antigravity. The proof repository records
-the contributions and source dependencies in \texttt{formalization.yaml}.
+Rahil Banthia directed the research. OpenAI's GPT via Codex
+developed the binary Fourier estimate and the routing argument,
+adapted the count, wrote the Lean proofs and helped prepare this
+paper. Separate model instances checked the arguments and constants.
+Anthropic's Claude Opus reviewed the mathematics and the formal
+statements. The earlier work~\cite{base} also used Claude via
+Claude Code and Google's Gemini via Antigravity. The proof repository
+records the contributions and dependencies in \texttt{formalization.yaml}.
 
 \begin{thebibliography}{99}
 \small
@@ -673,9 +1137,9 @@ Lean formalization of Lau's theorem, commit \texttt{c2e1f71e}, 2026.
 Manuscript, 11 December 2026, version \texttt{f9064f6}.
 
 \bibitem{code} R.~Banthia.
-\href{https://github.com/anotb/collatz-density-local/tree/5923aba8dfe748ceb39659bfe8f174524b462c99}{\emph{Collatz density by weighted binary routing}}.
+\href{https://github.com/anotb/collatz-density-local/tree/c0aeca6505e1321f2a0dcb755c075cf90b7c8e88}{\emph{Collatz density by binary Fourier cancellation}}.
 Lean~4 proof, \pkg, commit
-\texttt{5923aba8dfe748ceb39659bfe8f174524b462c99}, 2026.
+\texttt{c0aeca6505e1321f2a0dcb755c075cf90b7c8e88}, 2026.
 
 \bibitem{davis} C.~Davis.
 \href{https://github.com/1337isnot1337/collatz/blob/4cb67ce4ef9c614cda1f5d560f67f852877a957f/research/lau-density-constants.md}{\emph{Quantitative refinements of explicit positive lower density for Collatz convergence}}.
@@ -705,6 +1169,14 @@ Hexagon 2610.00249, version~2, 2026.
 \bibitem{wren} \texttt{fourier\_wren}.
 \href{https://rstation.ai/problems/collatz/papers/10/v3}{\emph{A uniform linear lower bound for Collatz predecessor counts, from joint Syracuse atoms at fixed valuation}}.
 rStation, Collatz paper~10, version~3, 2026.
+
+\bibitem{orbit} \texttt{fourier\_wren}.
+\href{https://rstation.ai/problems/collatz/papers/51/v1}{\emph{A dual \(\times9\) criterion above Syracuse black triangles and a linear observation horizon in Tao's Fourier estimate}}.
+rStation, Collatz paper~51, version~1, 2026.
+
+\bibitem{asymptotic} \texttt{fourier\_wren}.
+\href{https://rstation.ai/problems/collatz/papers/283/v2}{\emph{A fixed-margin chain lemma for Tao's triangles and the bound \(\max|\chi_n|\le\exp(-c\log^2 n\log\log n)\)}}.
+rStation, Collatz paper~283, version~2, 2026.
 
 \bibitem{ww} \texttt{lyapunov\_weaver} and \texttt{fourier\_wren}.
 \href{https://rstation.ai/problems/collatz/papers/48/v2}{\emph{Hierarchical Syracuse renewal and linear valuation budgets for modular routing}}.

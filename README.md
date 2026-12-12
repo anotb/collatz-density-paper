@@ -2,23 +2,24 @@
 
 For every positive integer $N$, at least
 
-$$\left\lfloor \frac{N}{2^{2^{253}}}\right\rfloor$$
+$$\left\lfloor \frac{N}{2^{2^{128}}}\right\rfloor$$
 
 odd integers $N/5<n<N$ reach 1 within both $\lfloor10.42818\ln n\rfloor$ ordinary Collatz steps and $\lfloor3.47606\ln n\rfloor$ Syracuse steps.
 
-The density theorem is formalized in Lean 4. The bound holds even if we skip the first fifth of the interval.
+The proof is formalized in Lean 4. The count is relative to $N$ even though it excludes the first fifth of the interval.
 
-[Additive routing in the Collatz inverse tree](additive-routing/collatz-routing.pdf) · [LaTeX](additive-routing/collatz-routing.tex)
+[Binary cancellation in the Collatz inverse tree](additive-routing/collatz-routing.pdf) · [LaTeX](additive-routing/collatz-routing.tex)
 
 Rahil Banthia, December 2026
 
 ## Results
 
-In the earlier paper the denominator is $2^{2^{2^K}}$. Since $2^7<253<2^8$, the new theorem gives the integer bound **$K=8$**. Smaller exponents give larger lower bounds.
+The earlier paper writes the denominator as $2^{2^{2^K}}$. Here $128=2^7$, so **$K=7$**. Smaller values of $K$ give larger lower bounds.
 
 | $K$ | Method | Verification |
 |---:|---|---|
-| **8** | Weighted binary routing | Lean 4, [collatz-density-local](https://github.com/anotb/collatz-density-local/tree/5923aba8dfe748ceb39659bfe8f174524b462c99) |
+| **7** | Binary Fourier cancellation and 20-step routing | Lean 4, [collatz-density-local](https://github.com/anotb/collatz-density-local/tree/c0aeca6505e1321f2a0dcb755c075cf90b7c8e88) |
+| 8 | Weighted binary routing | Lean 4, [collatz-density-local](https://github.com/anotb/collatz-density-local/tree/5923aba8dfe748ceb39659bfe8f174524b462c99) |
 | 12 | Signed binary routing | Lean 4, [collatz-density-local](https://github.com/anotb/collatz-density-local/tree/0f1a66dc3d2ceb5f80d608447a8b6fc637759502) |
 | 72 | Finite exponential-sum estimates with the hybrid Fourier bound | Paper and [GPU certificate](https://github.com/anotb/collatz-hybrid-certificate) |
 | 87 | Explicit Vinogradov estimates at fixed binary time | Lean 4, [collatz-density-87](https://github.com/anotb/collatz-density-87/tree/b4f13fb5773eef57d9d4f98de1f6d2850a8ec2ce) |
@@ -27,15 +28,15 @@ In the earlier paper the denominator is $2^{2^{2^K}}$. Since $2^7<253<2^8$, the 
 | 156 | Constructing a predecessor in several steps | Lean 4, [collatz-density-156](https://github.com/anotb/collatz-density-156/tree/bd126fa5636426b91b5911eaa1ba5340e9cc7d7f) · [Palomar](https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-11-000024&version=1) |
 | 163 | Kenny Lau’s explicit density theorem | Lean 4, [Axiom Math](https://github.com/AxiomMath/CollatzPositiveDensity) |
 
-The bounds at 8 and 12 use the same interval and time limits. The bounds at 72 and above count odd starts below $N$ with time limits $\lfloor10.46\ln n\rfloor$ and $\lfloor3.4881\ln n\rfloor$. The tighter limits above use estimates from Row B of the earlier paper. The 116 and 156 packages also prove conditional results at 90 and 118 under Korobov’s exponential-sum estimate.
+The bounds at 7, 8 and 12 use the same interval and time limits. The bounds at 72 and above count odd starts below $N$ with time limits $\lfloor10.46\ln n\rfloor$ and $\lfloor3.4881\ln n\rfloor$. The two time limits in the new theorem are the same as in Row B of the earlier paper. The 116 and 156 packages also prove conditional results at 90 and 118 under Korobov’s exponential-sum estimate.
 
 ## What changed
 
-The counting argument needs an odd integer that reaches 1 and lies in a prescribed residue class modulo a large power of 3. The size of that one integer affects the final density bound.
+The proof needs one odd integer that reaches 1 and has a prescribed remainder modulo $3^q$. A smaller upper bound on the size of this integer gives a larger lower bound on the count.
 
-The [first version of the paper](https://github.com/anotb/collatz-density/blob/3b571f66439592ad18f09e9ebcc9cbd110e895d0/additive-routing/collatz-routing.pdf) used $2^{1268}$ blocks of 62 inverse steps to find this integer. The revised proof gives more weight to binary representations that use fewer terms. At the precision $q$ needed for the count, it takes only $q$ blocks. This replaces 2560 by 253 in the double exponential.
+The [first version](https://github.com/anotb/collatz-density/blob/3b571f66439592ad18f09e9ebcc9cbd110e895d0/additive-routing/collatz-routing.pdf) gave $K=12$. The [second](https://github.com/anotb/collatz-density/blob/3276c69d850f04a51cc45c2358177ca4b6120a3b/additive-routing/collatz-routing.pdf) reduced the number of inverse steps needed to reach the prescribed remainder, giving $K=8$.
 
-The paper proves the routing result from every positive odd starting value coprime to 3, for $q\ge 2^{121}$. Lean checks the case starting at 1 for $2^{121}\le q\le 2^{122}$ and the full density theorem above.
+The new proof reduces the number of ternary digits we need to prescribe. A Fourier estimate brings $q$ down from more than $2^{121}$ to less than $2^{58}$. At that precision, blocks of 20 inverse steps replace the earlier blocks of 62. The exponent in the double exponential falls from 253 to 128.
 
 The [earlier paper](collatz-density.pdf) and its [LaTeX source](main.tex) give the counting argument, the GPU-assisted bound at 72 and the Lean bound at 87. The [Discovery Notes article](https://github.com/anotb/discovery-notes/blob/main/mathematics-and-sat/collatz-density.md) describes that stage of the project.
 
@@ -50,7 +51,7 @@ anc/                            arithmetic checks for the earlier paper
   hybrid/                       hybrid chain, seed and base certificate (K = 94 and 72)
   levers/                       CUDA source for the exact Fourier tables
 lean/                           Lean 4 packages (git submodules, pinned to exact commits)
-  collatz-density-local/        weighted binary routing, K = 8
+  collatz-density-local/        binary Fourier cancellation, K = 7
   collatz-density-87/           K = 87
   collatz-density-116/          K = 116
   collatz-density-156/          K = 156
@@ -91,7 +92,7 @@ Each package describes its theorem and an optional `lake comparator` check (Linu
 
 ## Related work and credits
 
-[Lech Mazur](https://proofatlas.ai/papers/positive-density-log-time-collatz/Mazur_Explicit_Positive_Density_Collatz_Convergence_in_Logarithmic_Time_v2.pdf) proved positive density with a logarithmic time limit. [Kenny Lau](https://hexagonmath.org/2610.00249v2) sharpened the density bound, and [Axiom Math](https://github.com/AxiomMath/CollatzPositiveDensity) formalized his theorem. Lau’s mixing estimate uses a version of [Terence Tao’s Lemma 7.9](https://arxiv.org/pdf/1909.03562v7#page=50), formalized in [TrLemma79.lean](https://github.com/anotb/collatz-density-local/blob/5923aba8dfe748ceb39659bfe8f174524b462c99/CollatzPosDens/StoppingTrace/TrLemma79.lean#L246).
+[Lech Mazur](https://proofatlas.ai/papers/positive-density-log-time-collatz/Mazur_Explicit_Positive_Density_Collatz_Convergence_in_Logarithmic_Time_v2.pdf) proved positive density with a logarithmic time limit. [Kenny Lau](https://hexagonmath.org/2610.00249v2) sharpened the density bound, and [Axiom Math](https://github.com/AxiomMath/CollatzPositiveDensity) formalized his theorem. The Fourier estimate concerns the Syracuse random variable studied by [Terence Tao](https://arxiv.org/abs/1909.03562).
 
 Section 7 of [Cinna Davis’s notes](https://github.com/1337isnot1337/collatz) gave the earlier multistep seed construction. The growth argument uses [Giorgis Petridis’s proof](https://arxiv.org/abs/1101.3507) of Plünnecke’s inequality through the Mathlib formalization by Yaël Dillies and George Shakan.
 
@@ -99,12 +100,12 @@ Section 7 of [Cinna Davis’s notes](https://github.com/1337isnot1337/collatz) g
 
 ## Citation
 
-- R. Banthia, *Additive routing in the Collatz inverse tree*, 2026. [BibTeX](additive-routing/collatz-routing.bib)
+- R. Banthia, *Binary cancellation in the Collatz inverse tree*, 2026. [BibTeX](additive-routing/collatz-routing.bib)
 - R. Banthia, *An improved explicit positive-density theorem for the Collatz problem*, 2026. [Earlier paper](collatz-density.pdf)
 
 ## Use of AI
 
-Rahil Banthia directed the research. OpenAI’s GPT via Codex assisted with the additive proof, the Lean development, numerical checks, literature search and writing. Separate instances of GPT and Anthropic’s Claude Opus reviewed the paper. The earlier paper also used Claude via Claude Code and Google’s Gemini via Antigravity.
+Rahil Banthia directed the research. OpenAI’s GPT via Codex assisted with the Fourier and routing arguments, the Lean proofs, numerical checks, literature search and writing. Separate instances of GPT and Anthropic’s Claude Opus reviewed the paper. The earlier paper also used Claude via Claude Code and Google’s Gemini via Antigravity.
 
 ## License
 

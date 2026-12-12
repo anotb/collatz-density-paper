@@ -9,8 +9,8 @@ repository-code: "https://github.com/anotb/collatz-density"
 license-url: "https://github.com/anotb/collatz-density#license"
 preferred-citation:
   type: article
-  notes: "Revised manuscript, density exponent K=8."
-  title: "Additive routing in the Collatz inverse tree"
+  notes: "Revised manuscript, density exponent K=7."
+  title: "Binary cancellation in the Collatz inverse tree"
   authors:
     - family-names: Banthia
       given-names: Rahil
