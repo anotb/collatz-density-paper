@@ -2,7 +2,7 @@
 
 For every positive integer $N$, at least
 
-$$\left\lfloor \frac{N}{2^{2^{128}}}\right\rfloor$$
+$$\left\lfloor \frac{N}{2^{2^{64}}}\right\rfloor$$
 
 odd integers $N/5<n<N$ reach 1 within both $\lfloor10.42818\ln n\rfloor$ ordinary Collatz steps and $\lfloor3.47606\ln n\rfloor$ Syracuse steps.
 
@@ -14,11 +14,12 @@ Rahil Banthia, December 2026
 
 ## Results
 
-The earlier paper writes the denominator as $2^{2^{2^K}}$. Here $128=2^7$, so **$K=7$**. Smaller values of $K$ give larger lower bounds.
+The earlier paper writes the denominator as $2^{2^{2^K}}$. Here $64=2^6$, so **$K=6$**. Smaller values of $K$ give larger lower bounds.
 
 | $K$ | Method | Verification |
 |---:|---|---|
-| **7** | Binary Fourier cancellation and 20-step routing | Lean 4, [collatz-density-local](https://github.com/anotb/collatz-density-local/tree/c0aeca6505e1321f2a0dcb755c075cf90b7c8e88) |
+| **6** | Cancellation at the last bit and nine-step routing | Lean 4, [collatz-density-local](https://github.com/anotb/collatz-density-local/tree/f0f8127b470cc04accb512cb0afad719eb4f3ae0) |
+| 7 | Binary Fourier cancellation and 20-step routing | Lean 4, [collatz-density-local](https://github.com/anotb/collatz-density-local/tree/c0aeca6505e1321f2a0dcb755c075cf90b7c8e88) |
 | 8 | Weighted binary routing | Lean 4, [collatz-density-local](https://github.com/anotb/collatz-density-local/tree/5923aba8dfe748ceb39659bfe8f174524b462c99) |
 | 12 | Signed binary routing | Lean 4, [collatz-density-local](https://github.com/anotb/collatz-density-local/tree/0f1a66dc3d2ceb5f80d608447a8b6fc637759502) |
 | 72 | Finite exponential-sum estimates with the hybrid Fourier bound | Paper and [GPU certificate](https://github.com/anotb/collatz-hybrid-certificate) |
@@ -28,15 +29,15 @@ The earlier paper writes the denominator as $2^{2^{2^K}}$. Here $128=2^7$, so **
 | 156 | Constructing a predecessor in several steps | Lean 4, [collatz-density-156](https://github.com/anotb/collatz-density-156/tree/bd126fa5636426b91b5911eaa1ba5340e9cc7d7f) · [Palomar](https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-11-000024&version=1) |
 | 163 | Kenny Lau’s explicit density theorem | Lean 4, [Axiom Math](https://github.com/AxiomMath/CollatzPositiveDensity) |
 
-The bounds at 7, 8 and 12 use the same interval and time limits. The bounds at 72 and above count odd starts below $N$ with time limits $\lfloor10.46\ln n\rfloor$ and $\lfloor3.4881\ln n\rfloor$. The two time limits in the new theorem are the same as in Row B of the earlier paper. The 116 and 156 packages also prove conditional results at 90 and 118 under Korobov’s exponential-sum estimate.
+The bounds at 6, 7, 8 and 12 use the same interval and time limits. The bounds at 72 and above count odd starts below $N$ with time limits $\lfloor10.46\ln n\rfloor$ and $\lfloor3.4881\ln n\rfloor$. The two time limits in the new theorem are the same as in Row B of the earlier paper. The 116 and 156 packages also prove conditional results at 90 and 118 under Korobov’s exponential-sum estimate.
 
 ## What changed
 
-The proof needs one odd integer that reaches 1 and has a prescribed remainder modulo $3^q$. A smaller upper bound on the size of this integer gives a larger lower bound on the count.
+The counting argument starts from a single odd integer that reaches 1. We need to control its remainder modulo $3^q$. The smaller we can make that integer, the more starting values the proof counts.
 
-The [first version](https://github.com/anotb/collatz-density/blob/3b571f66439592ad18f09e9ebcc9cbd110e895d0/additive-routing/collatz-routing.pdf) gave $K=12$. The [second](https://github.com/anotb/collatz-density/blob/3276c69d850f04a51cc45c2358177ca4b6120a3b/additive-routing/collatz-routing.pdf) reduced the number of inverse steps needed to reach the prescribed remainder, giving $K=8$.
+The [first version](https://github.com/anotb/collatz-density/blob/3b571f66439592ad18f09e9ebcc9cbd110e895d0/additive-routing/collatz-routing.pdf) gave $K=12$. The [second](https://github.com/anotb/collatz-density/blob/3276c69d850f04a51cc45c2358177ca4b6120a3b/additive-routing/collatz-routing.pdf) reached $K=8$ by shortening the path to a prescribed remainder. A [Fourier estimate](https://github.com/anotb/collatz-density/blob/a2f8e93b15e51e8b5e7aaec52fe0a40630c850cb/additive-routing/collatz-routing.pdf) then reduced the number of ternary digits needed from more than $2^{121}$ to fewer than $2^{58}$, giving $K=7$.
 
-The new proof reduces the number of ternary digits we need to prescribe. A Fourier estimate brings $q$ down from more than $2^{121}$ to less than $2^{58}$. At that precision, blocks of 20 inverse steps replace the earlier blocks of 62. The exponent in the double exponential falls from 253 to 128.
+For $K=6$, one binary digit supplies a sign in the Fourier sum. Grouping terms before taking absolute values lets opposite signs cancel. This brings $q$ down to **504,135,000**. We also keep a set of acceptable remainders, so the construction can use blocks of nine inverse steps instead of twenty.
 
 The [earlier paper](collatz-density.pdf) and its [LaTeX source](main.tex) give the counting argument, the GPU-assisted bound at 72 and the Lean bound at 87. The [Discovery Notes article](https://github.com/anotb/discovery-notes/blob/main/mathematics-and-sat/collatz-density.md) describes that stage of the project.
 
@@ -51,7 +52,7 @@ anc/                            arithmetic checks for the earlier paper
   hybrid/                       hybrid chain, seed and base certificate (K = 94 and 72)
   levers/                       CUDA source for the exact Fourier tables
 lean/                           Lean 4 packages (git submodules, pinned to exact commits)
-  collatz-density-local/        binary Fourier cancellation, K = 7
+  collatz-density-local/        binary Fourier cancellation, K = 6
   collatz-density-87/           K = 87
   collatz-density-116/          K = 116
   collatz-density-156/          K = 156
